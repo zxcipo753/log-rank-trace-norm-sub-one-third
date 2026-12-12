@@ -1,0 +1,36 @@
+{
+  "title": "Trace Norm, Simultaneous Prediction, and the Log-Rank Problem",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ],
+  "version": "1.0.0",
+  "publication_date": "2026-12-12",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "language": "eng",
+  "license": "MIT",
+  "description": "<p>Let M be a finite Boolean matrix of real rank r ≥ 2 and S = 2M − 1 its sign encoding. Its deterministic communication complexity is at most C min{r<sup>1/3</sup>, r<sup>1/6</sup>γ<sub>2</sub>(S)<sup>1/3</sup>} log<sup>13/3</sup>(2r). This lowers the logarithmic exponent in the cubic-root bound of Song and Zhang from 7 to 13/3. If the factorization norm γ<sub>2</sub>(S) is O(r<sup>β</sup>), the exponent 1/6 + β/3 is strictly smaller than both the exponent β from Gaussian hyperplane rounding and the worst-case exponent 1/3 precisely when 1/4 &lt; β &lt; 1/2. At β = 1/4, rounding gives the same power with a smaller logarithmic factor.</p><p>Let n ≥ 2 bound the real rank of S. For every product law π on its entries, there is a monochromatic rectangle R with −log π(R) at most C n<sup>1/6</sup>h<sub>π</sub>(S)<sup>1/3</sup> log<sup>13/3</sup>(2n), where h<sub>π</sub> is the trace norm after weighting the rows and columns by the square roots of their probabilities. For minority mass at most r<sup>−1/4</sup>, the rectangle bound has power 7/24 in the Boolean rank. A hereditary bound on the squared spectral tail yields a communication bound of order r<sup>1/3−b/6</sup> log<sup>13/3</sup>(2r) when each submatrix of Boolean rank u ≥ 2 has squared tail O(u<sup>−b</sup>) beyond O(u<sup>1−b</sup>) singular values of its uniformly weighted sign matrix, for 0 &lt; b ≤ 1.</p>",
+  "keywords": [
+    "communication complexity",
+    "log-rank conjecture",
+    "monochromatic rectangles",
+    "trace norm",
+    "factorization norms"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/log-rank-trace-norm-sub-one-third",
+      "scheme": "url",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}

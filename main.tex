@@ -1,0 +1,1878 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[textwidth=6.32in,textheight=8.94in,headheight=15pt,headsep=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs,array,enumitem,fancyhdr,xcolor,hyperref}
+\definecolor{ink}{RGB}{24,66,102}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdftitle={Trace Norm, Simultaneous Prediction, and the Log-Rank Problem},
+  pdfauthor={Peiwei Wu and Qian Peng}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Peiwei Wu and Qian Peng}
+\fancyhead[R]{\small Trace Norm and the Log-Rank Problem}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{1.4em}
+\setlist{leftmargin=*,itemsep=0.3em,topsep=0.4em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\IC}{\mathrm{IC}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\eent}{exp_{\mathrm{entry}}}
+\newcommand{\sect}[1]{Section~\ref{#1}}
+\newcommand{\thm}[1]{Theorem~\ref{#1}}
+\newcommand{\lem}[1]{Lemma~\ref{#1}}
+
+\title{Trace Norm, Simultaneous Prediction,\\and the Log-Rank Problem}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let \(M\) be a Boolean matrix of real rank \(r\ge 2\) and let \(S=2M-\one\).
+We prove that its deterministic communication complexity is at most
+\[
+ O\!\left(\min\{r^{1/3},\,r^{1/6}\gamma_2(S)^{1/3}\}
+                 \log^{13/3}(2r)\right).
+\]
+This reduces the logarithmic exponent in the cubic-root bound of Song and
+Zhang from \(7\) to \(13/3\). If the factorization norm satisfies
+\(\gamma_2(S)=O(r^\beta)\), the exponent \(1/6+\beta/3\) improves on
+both the Gaussian rounding exponent \(\beta\) and the worst-case
+exponent \(1/3\) precisely when \(1/4<\beta<1/2\).
+For each product distribution we obtain a monochromatic rectangle with
+the corresponding bound on its log inverse mass in terms of the weighted
+trace norm of \(S\). The proof controls quadratic forms at two spectral
+scales and uses one Gaussian coupling to compare predictions across all
+singular-value thresholds and kernel widths. The resulting geometric
+decrease allows different information costs on the two margins.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+How much communication does it take to identify one entry of a matrix
+when Alice knows its row and Bob knows its column? For a finite, nonempty
+Boolean matrix \(M\), write \(D(M)\) for the minimum worst-case number of
+bits in a deterministic protocol. If \(r=\rank_{\R} M\ge 2\), the partition
+into transcript rectangles gives \(D(M)\ge\log_2 r\). The log-rank
+conjecture of Lov\'asz and Saks~\cite{LovaszSaks} asks whether a fixed
+power of \(\log(2r)\) always suffices.
+
+Nisan and Wigderson~\cite{NW} reduced the upper-bound problem to finding
+a large monochromatic rectangle in every submatrix. Lovett~\cite{Lovett}
+obtained \(O(\sqrt r\log(2r))\) bits by amplifying discrepancy and then
+using rank to remove the remaining errors. Sudakov and Tomon~\cite{ST}
+removed the logarithmic factor. A subsequent manuscript of
+Cogentic~\cite{Cogentic} obtained \(O(r^{1/2-5\cdot10^{-6}})\).
+In a major advance, Zhao Song and Xinzhi Zhang~\cite[Theorem~3.1]{SZ}
+brought the exponent down to \(1/3\), proving
+\(D(M)=O(r^{1/3}\log^7(2r))\). Their proof constructs observations of the
+column that predict the entries near a given row. The central difficulty
+is to make predictions obtained at different rows useful on the
+\emph{same} rectangle.
+
+We study how the cost of this construction depends on the distribution
+of singular values. Write \(S=2M-\one\), where \(\one\) is the all-ones
+matrix. All ranks are ordinary real ranks, including those of sign
+matrices. A rectangle is a set \(A\times B\) of row and column pairs, and
+it is monochromatic if the entries there are constant. For a product
+probability law \(\pi=p\otimes q\) set
+\[
+ S_\pi=\diag(\sqrt p)\,S\,\diag(\sqrt q),
+ \qquad h_\pi(S)=\|S_\pi\|_* .
+\]
+Here \(\|\cdot\|_*\) is the sum of singular values, \(\|\cdot\|_F\) is
+the Frobenius norm, and \(\|\cdot\|\) is the Euclidean or operator norm.
+Since \(\|S_\pi\|_F^2=1\), we have \(1\le h_\pi(S)\le\sqrt{\rank S}\).
+Logarithms are natural unless indicated otherwise.
+
+\begin{theorem}[Product measures]\label{th:product}
+Let \(S\) be a sign matrix with \(\rank S\le n\), where \(n\ge 2\).
+For every product probability law \(\pi\) there is a monochromatic
+rectangle \(R\) such that
+\begin{equation}\label{eq:product}
+ -\log\pi(R)\le C n^{1/6}h_\pi(S)^{1/3}\log^{13/3}(2n).
+\end{equation}
+\end{theorem}
+
+We use the factorization norm studied in communication complexity by
+Linial and Shraibman~\cite{LS},
+\[
+ \gamma_2(S)=\inf_{S_{xy}=a_x^{\mathsf T}b_y}
+                 \max_x\|a_x\|\max_y\|b_y\|,
+\]
+where the infimum runs over real Euclidean factorizations in any
+dimension. Restricting the vectors to a submatrix preserves the bounds
+on their lengths. This makes the norm useful throughout a protocol.
+
+\begin{theorem}[Deterministic communication]\label{th:comm}
+For every finite Boolean matrix \(M\) of rank \(r\ge2\),
+\begin{equation}\label{eq:comm}
+ D(M)\le C\min\!\left\{r^{1/3},\,r^{1/6}\gamma_2(S)^{1/3}\right\}
+                   \log^{13/3}(2r).
+\end{equation}
+\end{theorem}
+
+Both constants are absolute and independent of the input alphabet sizes.
+
+\paragraph{Comparison with small-norm bounds.}
+The duality formula of Lee and Shraibman~\cite[Definition~2.6 and
+Theorems~2.8--2.9]{LeeShraibman} gives
+\(\gamma_2(S)=\max_{\pi} h_\pi(S)\le\sqrt{\rank S}\), where the
+maximum runs over product laws. Squaring the coordinates of the two
+unit vectors gives the marginals, since diagonal sign changes preserve
+the trace norm.
+Balla, Hambardzumyan and Tomon~\cite[Theorem~1.1 and Corollary~1.2]{BHT}
+give dimension-independent monochromatic submatrix bounds in terms of
+the factorization norm and the normalized trace norm. The latter gives
+\(-\log\pi(R)=O(h_\pi(S)^3)\). Indeed, the weighted trace norm of
+\((S+\one)/2\) is at most \((h_\pi(S)+1)/2\). For rational marginals,
+repeat labels in proportion to their masses and lift the rectangle to
+all copies of each selected label. Continuity and finiteness of the
+set of rectangles give the general case.
+
+Adapting the Gaussian hyperplane argument of Rothvo{\ss}~\cite[Lemma~6
+and the ensuing proof]{Rothvoss} gives the bounds
+\[
+ -\log\pi(R)=O(h_\pi(S)\log(2n)),\qquad
+ D(M)=O(\gamma_2(S)\log^2(2r)).
+\]
+We give the deduction in \sect{sec:rank}. Thus for
+\(\gamma_2(S)=O(r^\beta)\), the exponent \(1/6+\beta/3\) in
+\eqref{eq:comm} is strictly smaller than both \(\beta\) and \(1/3\)
+exactly when \(1/4<\beta<1/2\). For example, \(\beta=3/8\) gives
+\(7/24\) and \(\beta=5/14\) gives \(2/7\). At \(\beta=1/4\) both
+norm bounds give power \(1/4\), with a smaller logarithm from rounding.
+At \(\beta=1/2\) the power remains \(1/3\) and \eqref{eq:comm} reduces
+Song and Zhang's \(\log^7(2r)\) to \(\log^{13/3}(2r)\).
+The same comparison applies to bounds on the uniform trace norm of
+every submatrix, as in \sect{sec:tail}.
+
+\paragraph{A distribution with a rare color.}
+Let \(p_*=\min\{\pi(M=0),\pi(M=1)\}\).
+Up to sign, \(S=\one-2E\) for the indicator \(E\) of the rarer color.
+The weighted constant matrix has trace norm one, while the weighted
+\(E\) has rank at most \(r+1\) and Frobenius norm \(\sqrt{p_*}\).
+The triangle inequality and Cauchy--Schwarz give
+\(h_\pi(S)\le 1+2\sqrt{(r+1)p_*}\). Thus \eqref{eq:product} yields
+\begin{equation}\label{eq:rare}
+ -\log\pi(R)\le C(r+1)^{1/6}\bigl(1+\sqrt{(r+1)p_*}\bigr)^{1/3}
+                       \log^{13/3}(2r).
+\end{equation}
+Applied to \(E\) on the support of \(\pi\), the rounding lemma of
+Cogentic~\cite[Lemma~3.2(1)]{Cogentic} guarantees a rectangle of the majority
+color with \(-\log\pi(R)=O(1+\sqrt{(r+1)p_*})\). This is stronger for
+\(p_*\le r^{-1/2}\). Under the weaker hypothesis \(p_*\le r^{-1/4}\),
+the guaranteed exponent drops from \(3/8\) to \(7/24\) in
+\eqref{eq:rare}, which allows either color. A density bound can
+disappear after restriction, so this conclusion concerns the specified law.
+
+\paragraph{Proof strategy.}
+We build on the mixed four-entry identity, Gaussian observation, tensor
+recursion, and interpolation framework introduced by Song and
+Zhang~\cite[Sections~3.2--3.6]{SZ}. Two features of the argument determine
+the dependence on the trace norm and the logarithm.
+
+First, we normalize the factors using a singular value decomposition
+of \(S_\pi\). Splitting the singular values equally gives mean squared
+length \(h_\pi(S)\) on each margin. We retain the scale \(g=4h_\pi(S)\)
+when choosing the marginal laws in \eqref{eq:penalty}. The first of
+the two determinant penalties controls a quadratic form by a norm weighted
+on both sides by the second moment. For a positive test of prescribed
+trace this estimate can lose a factor of order \(n\). Integrating a
+second penalty over the spectral scale gives a bound with just one
+second-moment factor. The two estimates enter different terms of the
+four-entry identity. Together they give a local inverse trace of order
+\(g\sqrt n/k\), where \(k\) is a free parameter.
+
+Second, the interpolation step in \cite[Lemma~3.10]{SZ} selects a scale
+along a sequence in which the threshold and kernel width change together.
+We let them vary independently in the double sum \eqref{eq:potential}.
+At a fixed width each singular value then contributes comparable amounts
+to a weighted count and a log-determinant potential. We sum the discarded
+squared singular values over all thresholds in \eqref{eq:tail} and use
+one Gaussian parameter \(c\)
+for every pair of indices. One coupling then captures a constant
+fraction of the entire count. This gives geometric decay over
+\(O(L)\) updates, where \(L=\log(2n)\). Summing the expected increments
+of the Kullback--Leibler divergence in \sect{sec:extract} gives the
+row cost in \eqref{eq:rowcost}. The principal costs on the two sides are
+\[
+                 kL^5 \qquad\text{and}\qquad
+                 \frac{g\sqrt n}{k^2}L^3.
+\]
+Balancing them gives \eqref{eq:product}. Sections~\ref{sec:laws}--\ref{sec:progress}
+supply the proof, and \sect{sec:rank} gives the protocol. We then discuss
+randomized protocols, information and fractional covers, and examine
+examples where the singular values alone give limited information.
+
+\section{Factorization and the choice of marginal laws}\label{sec:laws}
+
+Delete zero-mass labels. Merge equal rows and equal columns, adding their
+masses. We can lift a rectangle by including all copies. The weighted
+matrix before a split is carried to the one after it by an isometry on
+the split side, with entries the square roots of the conditional copy
+probabilities. Consequently \(h_\pi\) is unchanged. There are at most
+\(2^n\) distinct labels per side, since projection onto independent
+coordinates is injective on each of the row and column spaces.
+
+Write \(S_\pi=U_0\Sigma V_0^{\mathsf T}\) in a thin singular value
+decomposition of rank \(d\le n\). Put
+\[
+ s_x=p_x^{-1/2}\Sigma^{1/2}U_0^{\mathsf T}e_x,\qquad
+ v_y=q_y^{-1/2}\Sigma^{1/2}V_0^{\mathsf T}e_y.
+\]
+Then
+\[
+ s_x^{\mathsf T}v_y=S_{xy},\qquad
+ \E_p\|s\|^2=\E_q\|v\|^2=\tr\Sigma=h_\pi(S).
+\]
+Set \(g=4h_\pi(S)\). On each margin keep only vectors of squared length
+at most \(g\). Markov's inequality leaves mass at least \(3/4\) on each
+side. Call the conditional laws \(p_0,q_0\) and keep the vectors fixed.
+Our parameters are
+\begin{equation}\label{eq:parameters}
+ \begin{gathered}
+ L=\log(2n),\qquad k=(g\sqrt n/L^2)^{1/3},\qquad T=10^8g\sqrt n/k,\\
+ \eta=(2n)^{-40},\qquad \rho=(2n)^{1024}.
+ \end{gathered}
+\end{equation}
+We may take \(n\) sufficiently large. Uniformly over \(4\le g\le4\sqrt n\)
+we then have \(k\ge16\), \(T\ge1\), and \(g/T=o(1)\). For bounded \(n\)
+the heaviest row type and its majority columns have joint mass at least
+\(2^{-n-1}\), which suffices after increasing the absolute constant.
+
+\paragraph{Information conventions.}
+For laws \(\nu,\omega\) on a finite set let
+\(\KL(\nu\|\omega)=\sum_i\nu_i\log(\nu_i/\omega_i)\), with zero
+summands omitted and positive mass over zero assigned infinite cost.
+Nonnegativity follows from \(-\log t\ge1-t\). Splitting a joint log
+likelihood ratio into marginal and conditional terms gives the chain
+rule for divergence, hence also monotonicity under grouping. In
+particular \(I(Y;Z)\), the divergence of the joint law from the product
+of its marginals, equals the expected divergence of the posterior of
+\(Y\) from its prior. With \(H(Y)=-\sum_y p_y\log p_y\) for a variable
+of law \(p\), the same expansion gives \(I(Y;Z)=H(Y)-H(Y\mid Z)\) and
+the chain rule for successive observations. Comparison with the uniform
+law bounds entropy by the logarithm of the alphabet size.
+
+\paragraph{Two curvatures.}
+On either side let \(w\) be the list of vectors, \(\nu_0\) its trimmed
+law and \(C=\E_\nu ww^{\mathsf T}\) its second moment under a trial law.
+Minimize
+\begin{equation}\label{eq:penalty}
+ \KL(\nu\|\nu_0)+\frac{k}{n}\log\det(I+C/\eta)
+       +\frac{k}{g}\int_\eta^{2g}\log\det(I+C/u)\,du .
+\end{equation}
+Existence follows from compactness. The determinant terms have bounded
+derivatives for fixed \(n\), whereas moving mass to a zero coordinate
+has one-sided entropy derivative \(-\infty\). Thus every minimum is
+interior. Denote the two minimizers by \(\mu_X,\mu_Y\), with moments
+\(A=\E_{\mu_X}ss^{\mathsf T}\), \(B=\E_{\mu_Y}vv^{\mathsf T}\).
+
+Write \(\mathcal P\) for the sum of the penalties. It is uniformly
+\(O(kL)\) by \(d\le n\), \(\tr C\le g\), and
+\(\log\det(I+C/u)\le g/u\) in the integral. The partial derivative
+\(d_i=\partial\mathcal P/\partial\nu_i\) is nonnegative. Its mean is
+at most \(\mathcal P\), since in each eigenvalue the relevant inequality
+is \(z/(1+z)\le\log(1+z)\). At a minimum
+\(\log(\nu_i/\nu_{0,i})+d_i\) is constant. Taking its expectation and
+comparing the objective with its value at \(\nu_0\) proves the
+pointwise bound \(\nu_i\le\exp(O(kL))\nu_{0,i}\).
+
+For any moment matrix \(C\) use the notation \(C_+=C+\eta I\). Under
+each minimizing law, every symmetric matrix \(H\) satisfies
+\begin{equation}\label{eq:variance}
+ \begin{aligned}
+ \Var(w^{\mathsf T}Hw)&\le \frac nk
+          \|C_+^{1/2}H C_+^{1/2}\|_F^2,\\
+ \Var(w^{\mathsf T}Hw)&\le \frac{18g}{k}\tr(H^2 C_+).
+ \end{aligned}
+\end{equation}
+To see this, multiply the minimizing weights by \(1+\tau f\) with
+\(\E f=0\), and put \(E=\E fww^{\mathsf T}\). In an eigenbasis of
+\(C\), with eigenvalues \(b_i\), nonnegative second variation gives
+\[
+ \E f^2\ge \sum_{i,j} E_{ij}^2
+ \left(\frac{k/n}{(b_i+\eta)(b_j+\eta)}
+       +\frac{k}{g}\int_\eta^{2g}\frac{du}{(b_i+u)(b_j+u)}\right).
+\]
+Indeed, the second derivative of each log determinant is minus the
+squared Frobenius norm of
+\((C+uI)^{-1/2}E(C+uI)^{-1/2}\), by diagonalizing this last matrix.
+For \(m=\max\{b_i,b_j,\eta\}\le g\) the interval \([m,2m]\) contributes
+at least \(1/(9m)\ge1/[9(b_i+b_j+2\eta)]\) to the integral.
+
+Take \(f=w^{\mathsf T}Hw-\E w^{\mathsf T}Hw\). Apply weighted
+Cauchy--Schwarz to \(\E f^2=\ip{H}{E}_F\) with each weight separately
+and cancel the variance if positive. The reciprocal weights give the
+first bound and, using
+\(\sum_{ij}(b_i+b_j+2\eta)H_{ij}^2=2\tr(H^2 C_+)\), the second.
+Symmetrization is contractive in the first weighted norm, so that
+estimate also applies to arbitrary real coefficient matrices.
+
+For example, if \(H\succeq0\) and \(\tr(HC_+)=1\), the first estimate
+alone gives at most \(n/k\) by the trace bound. The second gives
+\(18g\|H\|/k\). We will have positive tests with \(\|H\|\le g/T\).
+In contrast, the indefinite coefficient matrices in the mixed terms
+will be summed over output coordinates, where both weights in the first
+estimate are essential.
+
+\section{Local tensor estimates}\label{sec:local}
+
+For a row \(x\), called the anchor, the difference
+\(a_t=(s_x-s_t)/2\) satisfies
+\(S_{xy}a_t^{\mathsf T}v_y\in\{0,1\}\).
+This binary constraint is the source of both the mixed identity below
+and the prediction estimate in \sect{sec:observations}. Following
+\cite[Sections~3.2--3.3]{SZ}, we represent a vector by a linear
+combination of differences, charging for its second and third tensors.
+The quadratic term compares the two margins. The cubic term controls
+the prediction error.
+
+Choose \(Q\succeq0\) with \(\tr(QA_+)=1\) and set
+\[
+ G=B+g^{-1}I+Q,\qquad W=G^{1/2},\qquad
+ \mathcal M_j(c)=\sum_t c_t a_t^{\otimes j}.
+\]
+We have \(\tr(AB)=\E_{\mu_X\otimes\mu_Y}S_{xy}^2=1\), so
+\(\E_{\mu_X}\|Ws\|^2\le3\). Use \(\|z\|_G^2=z^{\mathsf T}Gz\).
+Starting at \(F_0=G\), define positive definite matrices by
+\begin{equation}\label{eq:local}
+ \begin{aligned}
+ z^{\mathsf T}F_{i+1}z=\|z\|_G^2+\min_c\bigl\{&
+       k\|(F_i^{1/2})^{\otimes2}\mathcal M_2(c)\|_F^2\\
+       &+k^2\|(F_i^{1/2})^{\otimes3}\mathcal M_3(c)\|_F^2
+        +\rho\|z-\mathcal M_1(c)\|_G^2\bigr\}.
+ \end{aligned}
+\end{equation}
+The minimum is a squared distance from a linear image of \(z\) to a
+fixed subspace. Thus it is quadratic in \(z\), and composing orthogonal
+projection with a linear right inverse on the range selects a minimizer
+linear in \(z\). The matrices increase in positive semidefinite order,
+by induction from \(F_1\succeq G\) and monotonicity of tensor products
+in each positive factor. Taking \(c=0\) gives \(F_i\preceq(1+\rho)G\).
+The matrices depend on \(x,Q\). For a column anchor interchange \(s,v\)
+and \(A,B\) in these definitions.
+
+\begin{lemma}\label{lem:trace}
+On one of the two margins there is a single admissible \(Q\) such that
+anchors of total minimizing mass at least \(1/2\) satisfy, in row notation,
+\begin{equation}\label{eq:trace}
+                         \tr(F_1^{-1}B)\le T.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose the assertion fails on both margins. For each row-side choice
+of \(Q\), condition \(\mu_X\) on the set where the trace exceeds \(T\).
+This law is dominated by \(2\mu_X\). At such an anchor put
+\[
+ Z=F_1^{-1},\qquad \tau_x=\tr(ZB)>T,\qquad M_x=Z/\tau_x .
+\]
+Choose the minimizing list in \eqref{eq:local} at \(i=0\) for \(z=M_xv\)
+linearly in a variable \(v\). Denote the first two tensors by
+\(b_x(v)\) and \(H_x(v)\), viewing the second as a symmetric matrix.
+Since \(M_xF_1M_x=M_x/\tau_x\), we have
+\begin{equation}\label{eq:lists}
+ \begin{gathered}
+ \tr(M_xB)=1,\qquad 0\preceq M_x\preceq(g/\tau_x)I,\\
+ k\|WH_x(v)W\|_F^2+\rho\|b_x(v)-M_xv\|_G^2
+                   \le v^{\mathsf T}M_xv/\tau_x .
+ \end{gathered}
+\end{equation}
+Under \(\mu_Y\) the right side has mean \(1/\tau_x\).
+
+\paragraph{Mixing the tests.}
+We use the finite subcover and separating hyperplane construction of
+Song and Zhang~\cite[Lemma~3.5]{SZ} on the section \(\tr(QA_+)=1\).
+We claim that a finite mixture of these conditioned laws, retaining
+the chosen \(Q\) and lists as part of the anchor, satisfies
+\begin{equation}\label{eq:mixture}
+       \E_{x,\,v\sim\mu_Y} H_x(v)^2\preceq \frac{g}{kT}A_+ ,
+\end{equation}
+where \(v\) is independent of the anchor. For a fixed choice of \(Q\)
+call the left side before mixing \(K_Q\). Since \(G\succeq Q\) and
+\(G\succeq I/g\),
+\[
+ \tr(Q H_x(v)^2)\le g\tr(GH_x(v)GH_x(v)).
+\]
+Thus \(\tr(QK_Q)<g/(kT)\) by \eqref{eq:lists}. Holding \(K_Q\) fixed,
+this strict inequality persists in a neighborhood of \(Q\). The section
+\(\mathcal Q=\{Q\succeq0:\tr(QA_+)=1\}\) is compact because \(A_+\succ0\).
+Take a finite subcover and let \(\mathcal K\) be the convex hull of the
+associated \(K_Q\)'s.
+
+If \(\mathcal K\) were disjoint from
+\(\mathcal D=\{K:K\preceq gA_+/(kT)\}\), a closest pair would strictly
+separate the two sets. Indeed, the difference of the closest points,
+oriented toward \(\mathcal K\), defines a linear functional by the
+Frobenius pairing, as follows by differentiating squared distance along
+segments in either set. Its matrix must be positive semidefinite since
+\(\mathcal D\) contains every negative semidefinite ray from its upper
+endpoint. Normalize the matrix to belong to \(\mathcal Q\). It would
+pair with every member of \(\mathcal K\) to a value greater than
+\(g/(kT)\), contradicting the subcover. This proves \eqref{eq:mixture}.
+
+Independently form the analogous column mixture with normalized inverse
+\(N_y\), first tensor \(c_y(s)\), and second tensor \(J_y(s)\).
+In particular \(\tr(N_y A)=1\) and \(N_y\preceq(g/T)I\).
+Each mixture on the original labels has density at most two relative
+to its minimizing law. In the rest of this proof unqualified
+expectations are over the independent mixtures, and \(s=s_x,\ v=v_y\).
+
+\paragraph{The four-entry identity.}
+For auxiliary labels \(t,z\) write the four signs as
+\[
+ \begin{pmatrix} S_{xy}&S_{xz}\\ S_{ty}&S_{tz}\end{pmatrix}
+ =
+ \begin{pmatrix}
+ \sigma &\sigma-2l\\
+ \sigma-2h&\sigma-2h-2l+4w
+ \end{pmatrix}.
+\]
+If \(d_z=(v_y-v_z)/2\), then \(h=a_t^{\mathsf T}v\),
+\(l=s^{\mathsf T}d_z\), and \(w=a_t^{\mathsf T}d_z\). Taking the
+alternating sum of the four squared entries gives
+\(hl+\sigma w+2w^2=2(h+l)w\). Multiply by the two coefficient lists
+at \(v,s\) and sum over \(t,z\). Writing \(b=b_x(v)\),
+\(c=c_y(s)\), \(H=H_x(v)\), \(J=J_y(s)\), we obtain the identity of
+Song and Zhang~\cite[Lemma~3.4]{SZ},
+\begin{equation}\label{eq:mixed}
+ (v^{\mathsf T}b)(s^{\mathsf T}c)+\sigma b^{\mathsf T}c+
+        2\ip{H}{J}_F=2v^{\mathsf T}Hc+2s^{\mathsf T}Jb .
+\end{equation}
+We may substitute \(M_xv,N_ys\) for \(b,c\) at total cost \(o(1)\).
+In fact \eqref{eq:lists} bounds the two error norms by
+\(g^{3/2}/(T\sqrt\rho)\), the target norms by \(g^{3/2}/T\), and
+\(\|H\|_F,\|J\|_F\) by \(g^2/(\sqrt k\,T)\). Together with
+\(\|s\|,\|v\|\le\sqrt g\), these bounds give the assertion uniformly
+by \eqref{eq:parameters}.
+
+\paragraph{Positive tests.}
+Put \(\epsilon=g\sqrt n/(kT)=10^{-8}\), so
+\(g^2/(kT)\le4\epsilon\). For fixed \(x\), the mean of
+\(v^{\mathsf T}M_xv\) under \(\mu_Y\) is one. Domination and the second
+estimate of \eqref{eq:variance} give
+\[
+ \E_y(v^{\mathsf T}M_xv-1)^2
+ \le\frac{36g}{k}\tr(M_x^2 B_+)
+ \le\frac{36g^2}{kT}(1+\eta dg/T).
+\]
+The second inequality uses \(M_x^2\preceq(g/T)M_x\).
+This and its transpose give root mean square deviations below \(0.002\).
+Expanding the product about one and applying Cauchy--Schwarz shows that
+the first term of \eqref{eq:mixed} after substitution has expectation
+greater than \(0.99\).
+
+On the other hand, \(\E\|M_xv\|^2,\E\|N_ys\|^2\le2g/T\).
+Thus the term with \(\sigma\) costs at most \(2g/T=o(1)\).
+Since \(\|H\|_F\le g\|WHW\|_F\), \eqref{eq:lists} also yields
+\(\E\|H\|_F^2,\E\|J\|_F^2\le2g^2/(kT)\).
+The absolute expectation of the third term is at most \(4g^2/(kT)\).
+
+\paragraph{Mixed terms.}
+For the first term on the right of \eqref{eq:mixed} define
+\(\Phi_x(R)=\sum_i H_x(e_i)R e_i\), so
+\(\Phi_x(vv^{\mathsf T})=H_x(v)v\). Let
+\(B'=\E_y vv^{\mathsf T}\preceq2B\). Centering at \(B'\) minimizes
+mean square under the mixture. Comparing first with centering at \(B\),
+then using domination and the first estimate in \eqref{eq:variance}
+coordinate by coordinate, gives
+\begin{equation}\label{eq:fluct}
+ \begin{aligned}
+ \E_y\|\Phi_x(vv^{\mathsf T}-B')\|^2
+ &\le\frac{2n}{k}\sum_{i,j}(B_+)_{ij}
+                      \tr\bigl(H_x(e_i)B_+H_x(e_j)\bigr)\\
+ &\le\frac{4ng}{k^2 T}.
+ \end{aligned}
+\end{equation}
+For the first line, the matrix giving output coordinate \(a\) as a
+quadratic form has column \(i\) equal to \(H_x(e_i)e_a\). Summing its
+weighted squared norm over \(a\) gives the displayed contraction. The
+sum after \(2n/k\) is
+\(\sum_i\|H_x(B_+^{1/2}e_i) B_+^{1/2}\|_F^2\).
+As \(B_+\preceq G\) and \(I\preceq gG\), each squared norm is at most
+\(g\|WH_x(B_+^{1/2}e_i)W\|_F^2\). Sum \eqref{eq:lists} at those
+arguments and use \(\tr(M_xB_+)\le1+\eta dg/T\le2\).
+Pairing the fluctuation with \(N_ys\) by Cauchy--Schwarz now costs
+at most \(\sqrt8\,g\sqrt n/(kT)=\sqrt8\,\epsilon\).
+
+For the mean \(b'_x=\Phi_x(B')\), every vector \(a\) satisfies
+\[
+ |a^{\mathsf T}b'_x|^2
+  =|\E_y\ip{H_x(v)a}{v}|^2
+  \le \tr(B')\,\E_y\|H_x(v)a\|^2 .
+\]
+Since \(\tr B'\le g\), domination and \eqref{eq:mixture} imply
+\(\E_x b'_x(b'_x)^{\mathsf T}\preceq 2g^2 A_+/(kT)\).
+Put \(\overline N=\E_yN_y\). We have
+\(\tr(\overline N A)=1\), \(\tr(\overline N A_+)\le2\).
+Independence permits averaging \(N_y\) first. Hence
+\[
+ \big|\E (b'_x)^{\mathsf T}N_y s\big|
+ \le\big(\E_x (b'_x)^{\mathsf T}\overline N b'_x\,
+             \E_x s^{\mathsf T}\overline N s\big)^{1/2}
+ \le\sqrt{8g^2/(kT)}.
+\]
+The transposed argument gives the same bounds for the other mixed term.
+Accounting for the factors of two in \eqref{eq:mixed} gives
+\[
+    0.99\le16\epsilon+
+          4\bigl(\sqrt8\,\epsilon+\sqrt{32\epsilon}\bigr)+o(1),
+\]
+a contradiction.
+\end{proof}
+
+Transpose if necessary so that \lem{lem:trace} holds for rows.
+Fix its \(Q\) and condition \(\mu_X\) on \eqref{eq:trace} and
+\(\|Ws_x\|^2\le24\). This retains mass at least \(1/2-3/24=3/8\).
+Write \(p_1\) for the resulting law. Keep \(G,B,\mu_Y\) fixed and use
+only the retained rows in the lists in \eqref{eq:local}. The smaller
+choice of lists increases \(F_1\) in positive order, so its inverse
+decreases and \eqref{eq:trace} continues to hold.
+
+\section{Predicting the columns at one anchor}\label{sec:observations}
+
+We need one observation that works for \emph{every} linear combination
+of the binary tests at an anchor. In the Gaussian construction of
+Song and Zhang~\cite[Lemmas~3.6--3.7]{SZ}, symmetry of a corrected
+kernel converts a prediction error into the size of a cubic tensor.
+We give the argument with the expected squared length visible in the
+information cost.
+
+\begin{lemma}[Gaussian observation]\label{lem:obs}
+Let \(Y\) have at most \(2^n\) possible labels and let \(w_y\) be
+vectors in dimension at most \(n\) with \(\|w_y\|\le(2n)^2\).
+For every \(a\ge1\) there is a finite stochastic observation \(Z\) of
+\(Y\) such that
+\begin{equation}\label{eq:info}
+ I(Y;Z)=O\bigl((L+\E\|w_Y\|^2/a)L\bigr).
+\end{equation}
+For any finite list of tests \(g_i^{\mathsf T}w_y\in\{0,1\}\) on the
+support, real coefficients \(c_i\), and fixed vector \(m\), put
+\(b=\sum_i c_i g_i\), \(U=\sum_i c_i g_i^{\otimes3}\). Then
+\begin{equation}\label{eq:cubic}
+ \E\Var(b^{\mathsf T}w_Y\mid Z)
+ \le4a^2\,\E\|U(w_Y-m,\cdot,\cdot)\|_F^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For probabilities \(p_i>0\) on the labels define
+\[
+ K_{ij}=\sqrt{p_i p_j}\exp(-\|w_i-w_j\|^2/(2a)),\qquad
+ R=K^{1/2},\qquad \Gamma_{ij}=R_{ij}^2.
+\]
+Indeed \(K\) is the Gram matrix of \(\sqrt{p_i}\xi(w_i)\) for the
+unit vectors
+\[
+ \xi(w)=e^{-\|w\|^2/(2a)}
+       \bigoplus_{h\ge0}\frac{w^{\otimes h}}{\sqrt{h!\,a^h}} ,
+\]
+where \(w^{\otimes0}=1\). Both marginals of \(\Gamma\) are \(p\), by
+the diagonal of \(R^2\). Given the first label, observe the second
+according to this coupling.
+
+\paragraph{Information cost for bounded lengths.}
+Suppose \(\|w_i\|^2/a\le A_0\) for every \(i\). Truncate the features
+at degree \(s=\lceil100(A_0+L)\rceil\). The squared length omitted at
+any label is at most
+\(\exp((e-1)A_0-s)\le(2n)^{-90}\), by multiplying the terms of degree
+\(h>s\) in the squared length by \(e^{h-s}\) and summing.
+In label space let \(P\) project onto the row space of the matrix whose
+columns are the truncated weighted features. Its rank \(N\) lies
+between \(1\) and \((n+1)^{s+1}\). The full weighted feature matrix
+and \(R\) have the same Gram matrix. As the truncated part annihilates
+\(I-P\), it follows that
+\[
+ \|R(I-P)\|_F^2\le(2n)^{-90},
+ \qquad |(RP)_{ij}|^2\le p_i P_{jj},
+\]
+the second inequality by Cauchy--Schwarz. On pairs with
+\(\Gamma_{ij}>4p_iP_{jj}\), the entry of \(R(I-P)\) therefore has
+magnitude at least \(|R_{ij}|/2\). These pairs have mass
+\(\delta\le4(2n)^{-90}\).
+
+Revealing the exceptional-event bit costs at most \(\log 2\).
+Conditional on the event, the information is at most \(n\log 2\).
+On its complement the joint law has density at most \(4N/(1-\delta)\)
+relative to \(p\otimes(P_{jj}/N)_j\). Its conditional mutual information
+is at most the logarithm of this bound, since divergence from a product
+law equals the mutual information plus the two marginal divergences.
+Thus the coupling has information \(O((A_0+L)L)\). This argument holds
+for every \(a>0\).
+
+For varying lengths first disclose the bin of \(\|w_Y\|^2/a\) in
+\([0,1],(1,2],(2,4],\ldots\), and apply the coupling within that bin.
+There are \(O(L)\) bins for the stated norm bound and \(a\ge1\).
+The upper endpoint is at most \(1+2\|w_Y\|^2/a\). The chain rule and
+averaging prove \eqref{eq:info}.
+
+\paragraph{Prediction error.}
+Work inside one bin, with \(p\) now the conditional law. Set
+\(F=\diag(b^{\mathsf T}w_j)_j\).
+The polynomial \(3st-s^2t-st^2+u(s-t)^2\) is symmetric in \(s,t\).
+For \(t\in\{0,1\}\) it equals \(t+(u-t)(s-t)^2\). Use the two test
+values at labels \(i,j\) for \(s,t\), and the same test at \(m\) for
+\(u\). Summing with the coefficients of the tests shows that \(KF+H\)
+is symmetric for
+\[
+ H_{ij}=K_{ij}\ip{U(m-w_j,\cdot,\cdot)}{(w_i-w_j)^{\otimes2}}_F .
+\]
+The correction factors as \(H=RE\), with
+\[
+ \|E\|_F^2\le 2a^2\E\|U(w_Y-m,\cdot,\cdot)\|_F^2 .
+\]
+In fact, for each fixed \(j\) the map sending \(Re_i\) to
+\(\sqrt{p_i}\xi(w_i-w_j)\) is isometric on their span by equality of
+Gram matrices. Apply its adjoint to the vector supported in degree two
+with value \(\sqrt{2p_j}\,a\,U(m-w_j,\cdot,\cdot)\). The result is
+column \(j\) of \(E\), as is seen by testing against \(Re_i\).
+This construction also covers singular \(R\).
+
+In an eigenbasis of \(R\) with eigenvalues \(\lambda_i\ge0\), the
+identity \(R^2F-FR^2=E^{\mathsf T}R-RE\) gives
+\[
+ (RF-FR)_{ij}
+   =\frac{\lambda_j E_{ji}-\lambda_i E_{ij}}{\lambda_i+\lambda_j}
+\]
+when the denominator is positive. Otherwise the entry is zero. The
+squared entry is at most \(|E_{ij}|^2+|E_{ji}|^2\). In the label basis,
+predicting \(b^{\mathsf T}w_i\) by \(b^{\mathsf T}w_j\) therefore costs
+\[
+ \sum_{ij}\Gamma_{ij}(b^{\mathsf T}w_i-b^{\mathsf T}w_j)^2
+     =\|RF-FR\|_F^2\le 2\|E\|_F^2 .
+\]
+The conditional mean minimizes mean squared error. Averaging over bins
+with the same \(m\) proves \eqref{eq:cubic}.
+\end{proof}
+
+\paragraph{Iteration.}
+Fix a retained anchor \(x\) and draw \(Y\sim\mu_Y\). Let
+\(\sigma=S_{xY}\), \(w_i=\sigma F_i^{-1/2}v_Y\). For \(i\ge1\),
+\(\|w_i\|\le g\) and
+\(\E\|w_i\|^2=\tr(F_i^{-1}B)\le T\) by monotonicity and \eqref{eq:trace}.
+Start with constant \(Z_1\). Given \(Z_i\), append the observation
+of \lem{lem:obs} for \(w_i\) with \(a=k/16\) under each conditional
+law, obtaining \(Z_{i+1}\). Define
+\[
+                  e_i=\|\E\Cov(w_i\mid Z_i)\|.
+\]
+Since \(F_1\succeq B\), we have \(e_1\le1\).
+For a fixed unit vector \(h\), take a minimizing list in \eqref{eq:local}
+at \(z=F_{i+1}^{-1/2}h\). Its tests \(g_t=F_i^{1/2}a_t\) satisfy
+\(g_t^{\mathsf T}w_i=(1-\sigma S_{tY})/2\).
+With \(b,U\) as in \lem{lem:obs}, \eqref{eq:local} gives
+\[
+ \|U\|_F^2\le k^{-2},\qquad
+ \E(h^{\mathsf T}w_{i+1}-b^{\mathsf T}w_i)^2
+       =\|z-\mathcal M_1(c)\|_B^2\le1/\rho ,
+\]
+where \(\|u\|_B^2=u^{\mathsf T}Bu\) and \(B\preceq G\).
+Use \(m=\E[w_i\mid Z_i]\) in each conditional application of
+\eqref{eq:cubic}. The chosen tensor is fixed before conditioning.
+Contracting its first index with the averaged conditional covariance
+bounds \(\E\|U(w_i-m,\cdot,\cdot)\|_F^2\) by \(e_i\|U\|_F^2\).
+Predict \(h^{\mathsf T}w_{i+1}\) by the conditional mean of
+\(b^{\mathsf T}w_i\) given \(Z_{i+1}\). Squaring the sum of the two
+errors and taking the supremum over \(h\) gives
+\[
+              e_{i+1}\le8(a/k)^2 e_i+2/\rho .
+\]
+With \(\ell=1+\lceil\log_2\rho\rceil\) we get \(e_\ell\le4/\rho\).
+Append the bit \(\sigma\) and call the result \(Z_x\). Refinement
+decreases averaged conditional covariance in positive order by the
+least squares property. Once \(\sigma\) is known, multiplying by it
+preserves conditional covariances, and \(s_x^{\mathsf T}v_Y\) is known
+exactly. Thus, with \(C_x=\E\Cov(v_Y\mid Z_x)\),
+\begin{equation}\label{eq:posterior}
+ C_xs_x=0,\qquad C_x\preceq(4/\rho)F_\ell,\qquad
+ I(Y;Z_x)\le b_0=O\bigl((L+T/k)L^2\bigr).
+\end{equation}
+The information bound follows by summing \eqref{eq:info} over the
+\(O(L)\) steps, using the tower property for the squared lengths.
+Each \(Z_x\) may depend on its anchor.
+
+\section{Comparing predictions in a common space}\label{sec:features}
+
+The matrices \(F_\ell\) depend on \(x\). To compare \eqref{eq:posterior}
+at different anchors we interpolate the vector of row evaluations in
+a common Gaussian space, as in \cite[Sections~3.4--3.5]{SZ}.
+Put \(z_i=Ws_i/2\), so \(\|z_i\|^2\le6\), and write
+\(g_\alpha(z,z')=e^{-\alpha\|z-z'\|^2}\) for \(\alpha>0\).
+Let \(\xi_\alpha\) denote the features of \sect{sec:observations} with
+\(1/(2a)=\alpha\). Define \(J_{x,\alpha}v\) to be the minimum norm
+vector with evaluations
+\[
+ \ip{\xi_\alpha(z_i)}{J_{x,\alpha}v}
+       =g_\alpha(z_i,z_x)s_i^{\mathsf T}v
+               \qquad\text{for all retained }i .
+\]
+Translation preserves the Gram matrix of the Gaussian features and
+extends to an isometry of their closed span, with inverse the opposite
+translation. In coordinates translated by \(-z_x\), take the vector
+with components \(s_x^{\mathsf T}v,\sqrt{2/\alpha}\,W^{-1}v\) in
+degrees zero and one, and zero elsewhere. Its evaluations have the
+required values since \(2W^{-1}(z_i-z_x)=s_i-s_x\). Projecting onto
+the translated listed span and translating back proves existence and
+linearity. Evaluation at the anchor gives the lower bound in
+\begin{equation}\label{eq:J}
+ |s_x^{\mathsf T}v|^2\le\|J_{x,\alpha}v\|^2
+   \le |s_x^{\mathsf T}v|^2+(2/\alpha)\|W^{-1}v\|^2.
+\end{equation}
+
+\paragraph{From recursion to interpolation.}
+We show that one \(t\ge1\) of order \(O(kL^2)\) works at every anchor
+in the estimate
+\begin{equation}\label{eq:Jsmall}
+                  \|J_{x,t} C_x^{1/2}\|_F^2\le16d/\rho .
+\end{equation}
+At a fixed anchor let \(N_j=(a_i^{\mathsf T}F_j a_h)_{i,h}\).
+Evaluating \eqref{eq:local} at \(\sum_i c_i a_i\) with the same
+coefficients as a trial list gives
+\[
+ N_{j+1}\preceq N_0+kN_j^{\circ2}+k^2N_j^{\circ3},
+ \qquad N_j\preceq P N_0,\qquad P=1+\rho .
+\]
+Here powers are entrywise. The Schur product is a compression of
+the tensor product and preserves positive order in each positive
+semidefinite factor.
+
+We detail the branching expansion of \cite[Lemma~3.12]{SZ}. Starting
+from \(N_\ell\), expand the leftmost positive-depth factor in each
+term. A node either terminates in \(N_0\) or branches to two or three
+nodes of depth one less. Stop a term when complete or after
+\(H=\lceil(2\ell+1)\log_8 P\rceil\) branchings. In the latter case
+at most \(2\ell+1\) factors are unfinished, since along the current
+path each ancestor has at most two waiting siblings of the next node.
+Replace each unfinished factor by \(PN_0\).
+
+A resulting tree with \(m\) leaves contributes the branching factor
+\(k^{m-1}\), since a branching of arity \(a\) adds \(a-1\) leaves
+and contributes \(k^{a-1}\). We have \(m\le2H+1\). At the cutoff \(m\ge H+1\),
+so \(P^{2\ell+1}\le8^m\) bounds the additional factor. There are at
+most \(16^m\) such plane trees for each \(m\). Indeed, a preorder list of
+arities in \(\{0,2,3\}\), padded to length \(2m-1\), determines the tree,
+and the traversal determines the unfinished leaves. For
+\(t=64k(2H+1)\), we have \((2t)^m/m!\ge(128k)^m\) for the degrees
+that occur. All remaining Schur powers are positive semidefinite,
+including the all-ones term at degree zero. We conclude that
+\[
+            N_\ell\preceq \eent(2tN_0).
+\]
+As \(H=O(L^2)\), this has the claimed scale.
+
+Conjugate by the diagonal with entries \(b_i=g_t(z_i,z_x)\).
+Since \(Wa_i=z_x-z_i\), the right side becomes the Gram matrix
+\((g_t(z_i,z_h))_{i,h}\). Comparison of squared norms of all linear
+combinations gives a contraction \(T_x\) sending
+\(\xi_t(z_i)\) to \(b_i F_\ell^{1/2}a_i\).
+The operator \(-2T_x^* F_\ell^{-1/2}C_x^{1/2}\) gives the required
+evaluations of \(J_{x,t}C_x^{1/2}\), because \(C_xs_x=0\).
+Minimality and \eqref{eq:posterior} give
+\[
+ \|J_{x,t}C_x^{1/2}\|_F^2
+       \le4\tr(F_\ell^{-1/2}C_xF_\ell^{-1/2})\le16d/\rho .
+\]
+
+\paragraph{Changing the center.}
+We need a form of \cite[Lemma~3.9]{SZ} with a common kernel parameter
+over many pairs of widths. For \(\alpha>\beta>0\) and \emph{any}
+\(c\ge c_*=\alpha\beta/(\alpha-\beta)\) there are contractions \(A_i\)
+and isometries \(V_x\) through a common Hilbert space such that
+\begin{equation}\label{eq:center}
+          g_c(z_i,z_x)J_{i,\alpha}=A_i V_x J_{x,\beta}.
+\end{equation}
+For \(c=c_*\) put
+\(V_x u=u\otimes\xi_{\alpha-\beta}(-\beta z_x/(\alpha-\beta))\).
+The map sending \(\xi_\alpha(z_h)\) to
+\(\xi_\beta(z_h)\otimes\xi_{\alpha-\beta}(z_h)\) is an isometry on
+the listed span by the product formula for the kernels. To define
+\(A_i\), translate the second factor by \(\alpha z_i/(\alpha-\beta)\)
+and apply the adjoint of this isometry. Test against \(\xi_\alpha(z_h)\)
+and use
+\[
+ \begin{aligned}
+ &\beta\|z_h-z_x\|^2+(\alpha-\beta)
+       \left\|z_h-\frac{\alpha z_i-\beta z_x}{\alpha-\beta}\right\|^2\\
+ &\hspace{35mm}=\alpha\|z_h-z_i\|^2+c_*\|z_i-z_x\|^2 .
+ \end{aligned}
+\]
+Both sides of \eqref{eq:center} take values in the listed span, so the
+evaluations prove equality. For \(c>c_*\), tensor \(V_x\) with the
+additional unit feature \(\xi_{c-c_*}(z_x)\) and contract this factor
+against \(\xi_{c-c_*}(z_i)\) in \(A_i\). Taking \(x=i\) in
+\eqref{eq:center} also proves the monotonicity
+\(J_{i,\alpha}^*J_{i,\alpha}\preceq J_{i,\beta}^*J_{i,\beta}\).
+
+\section{Simultaneous progress across scales}\label{sec:progress}
+
+At each step we choose one anchor, change the row law, and add the
+precision supplied by that anchor. The point of using two indices is
+that all thresholds at a given width refer to the very same singular
+values. This permits summation over the small singular values discarded
+by a projection. The comparison between adjacent widths uses a coupling
+independent of both indices.
+
+Let \(D\) be a positive definite precision matrix, initially \(gI\),
+and put \(U=D^{-1/2}\). Write \(p\) for the current row law, initially
+\(p_1\). The column law stays \(\mu_Y\). Set
+\[
+ \begin{gathered}
+ m=32\lceil\log_2(2n)\rceil,\qquad w=3/4,\qquad
+ \lambda_j=16^{-j},\qquad \alpha_l=t(2-l/m),\\
+ B_{il}=J_{i,\alpha_l}U,\qquad 0\le j,l\le m .
+ \end{gathered}
+\]
+The operators \(B_{il}\) are distinct from the moment matrix \(B\).
+By \eqref{eq:J}, \(D\succeq gI\), \(W^2\succeq I/g\), and \(t\ge1\)
+give \(\|B_{il}\|\le\sqrt3\).
+Let \(P_i^{jl}\) be the right singular projection of \(B_{il}\)
+onto singular values at least \(\lambda_j\), and put
+\(r_{jl}=\E_{i\sim p}\tr P_i^{jl}\). Define
+\begin{equation}\label{eq:potential}
+ \begin{aligned}
+ R&=\sum_{j,l=0}^m w^{j+l}r_{jl},\\
+ \Psi&=\sum_{j,l=0}^m w^{j+l}\E_{i\sim p}
+       \log\det(I+\lambda_j^{-2}B_{il}^*B_{il}).
+ \end{aligned}
+\end{equation}
+Stop if \(p\{i:P_i^{b,0}=0\}\ge1/2\), where
+\(b=\lceil\log_{16}(64n)\rceil\). At any active state,
+\begin{equation}\label{eq:potentialcomparison}
+       R\ge w^b/2\ge 1/(64n),\qquad
+       (\log 2)R\le\Psi\le C R .
+\end{equation}
+
+Indeed, on more than half the rows the threshold at \((b,0)\)
+selects at least one direction. Each selected singular value contributes
+at least \(\log 2\) at its threshold. For the upper bound fix \(i,l\)
+and a singular value \(s\) of \(B_{il}\). If its first threshold is
+\(a\ge1\), so that \(\lambda_a\le s<16\lambda_a\), then
+\[
+ \log(1+s^2/\lambda_j^2)\le
+ \begin{cases}
+   256^{1+j-a}, & j<a,\\
+   (1+j-a)\log512, & j\ge a .
+ \end{cases}
+\]
+Both sums with weights \(w^j\) are \(O(w^a)\). For \(a=0\) the same
+bound follows from \(s\le\sqrt3\). If \(s<\lambda_m\), the sum is
+\(O(w^m)\) by the geometric series with ratio \(1/(256w)\) counted
+backwards from \(m\). Summing over widths gives
+\(\Psi\le C(R+dw^m)\). To absorb the last term, and for later use,
+note that at active states
+\begin{equation}\label{eq:boundary}
+                8d w^m\le R/1000,\qquad
+                \lambda_m\ge(2n)^{-256}.
+\end{equation}
+These follow from \(d\le n\), \(w^{32}<2^{-12}\), and
+\(m\le64\log_2(2n)\). This proves \eqref{eq:potentialcomparison}.
+
+\begin{lemma}[One coupling for all scales]\label{lem:overlap}
+At any active state put
+\[
+ c=4tm,\qquad K_{ix}=\sqrt{p_i p_x}\,g_c(z_i,z_x),\qquad
+ \Gamma_{ix}=|(K^{1/2})_{ix}|^2 .
+\]
+Then \(\Gamma\) has both marginals \(p\) and satisfies
+\begin{equation}\label{eq:overlap}
+ \sum_{0\le j,l<m} w^{j+l}\sum_{i,x}\Gamma_{ix}
+       \tr(P_i^{jl}P_x^{j+1,l+1})\ge R/4 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The marginals follow from \(K_{ii}=p_i\). In this proof \(\sum'\)
+denotes summation over \(0\le j,l<m\) with weights \(w^{j+l}\). Within
+a summand let \(P_i=P_i^{jl}\), \(Q_i=P_i^{j+1,l+1}\) and denote their
+block diagonal matrices by \(P,Q\). Write
+\(\mathcal T=K\otimes I_d\), \(V=\mathcal T^{1/2}\). Thus the left
+side of \eqref{eq:overlap} is \(\sum'\|PVQ\|_F^2\).
+We first estimate the off-diagonal blocks of \(\mathcal T\), where
+the change of center applies, and then pass to its square root.
+
+\paragraph{The small singular values.}
+The two marginal sums satisfy
+\[
+ R_P=\sum'\tr(\mathcal T P)\ge0.99R,\qquad
+ R_Q=\sum'\tr(\mathcal T Q)\le w^{-2}R .
+\]
+Indeed, the two boundary lines cost at most \(8dw^m\) for \(R_P\),
+while shifting both indices costs \(w^{-2}\) for \(R_Q\).
+We claim that
+\begin{equation}\label{eq:tail}
+ \sum'\lambda_{j+1}^{-2}\E_{i\sim p}
+          \|B_{i,l+1}(I-Q_i)\|_F^2\le3R .
+\end{equation}
+For fixed \(j,l\), the band \([\lambda_a,\lambda_{a-1})\) with
+\(j+2\le a\le m\) contributes at most
+\(256^{-(a-j-2)}r_{a,l+1}\) after normalization and averaging.
+For each \(a,l\) the sum over \(j\le a-2\) has weight at most
+\(w^{a+l-2}/(1-1/(256w))\). The total for these bands is therefore at
+most \(w^{-3}R/(1-1/(256w))\). Singular values below \(\lambda_m\)
+cost at most
+\[
+ d\sum_{l<m}w^l\sum_{j<m}w^j256^{-(m-j-1)}
+ \le\frac{4d w^{m-1}}{1-1/(256w)}<6dw^m .
+\]
+Together with \eqref{eq:boundary} this proves \eqref{eq:tail}.
+
+\paragraph{Off-diagonal blocks.}
+For each pair of indices we follow the block factorization, reflection
+and projection insertion of Song and Zhang~\cite[Lemma~3.10,
+equations~(26)--(40)]{SZ}. Here the same \(c\) works for all pairs,
+so we can use \eqref{eq:tail} before passing to the square root.
+Let \(H_i\) invert \(B_{il}\) on the selected singular directions and
+vanish on the orthogonal complement of their output span. Then
+\(H_iB_{il}=P_i\) and \(\|H_i\|_F^2\le\lambda_j^{-2}\tr P_i\).
+The choice \(c=4tm\) satisfies
+\[
+       c\ge\frac{\alpha_l\alpha_{l+1}}{\alpha_l-\alpha_{l+1}}
+                   \quad\text{for every }l<m,
+\]
+since the numerator is at most \(4t^2\) and the denominator is \(t/m\).
+Thus \eqref{eq:center} factors the \((i,x)\) block of
+\(P\mathcal T(I-Q)\) as
+\[
+        (\sqrt{p_i}H_i A_i)
+        \bigl(\sqrt{p_x} V_x B_{x,l+1}(I-Q_x)\bigr).
+\]
+The first factors stack vertically and the second horizontally.
+For any such product, \(\|EF\|_*\le\|E\|_F\|F\|_F\), by pairing
+against a contraction aligning the singular vectors of \(EF\) and
+applying Frobenius Cauchy--Schwarz. The squared Frobenius norms of
+the two stacks are at most \(\lambda_j^{-2}r_{jl}\) and
+\(\E_{i\sim p}\|B_{i,l+1}(I-Q_i)\|_F^2\), respectively. Hence by
+Cauchy--Schwarz in the weighted sum, \(\lambda_{j+1}/\lambda_j=1/16\),
+and \eqref{eq:tail},
+\[
+          \sum'\|P\mathcal T(I-Q)\|_*
+            \le\frac{\sqrt{R_P\,3R}}{16}<0.11R .
+\]
+
+For \(u\) in the range of \(I-Q_i\), monotonicity after \eqref{eq:center}
+gives
+\[
+ \lambda_j\|P_i u\|\le\|B_{il}u\|\le\|B_{i,l+1}u\|
+                         \le\lambda_{j+1}\|u\|.
+\]
+Thus \(\|P_i(I-Q_i)\|\le1/16\) and
+\(\tr(P_i(I-Q_i))=\|P_i(I-Q_i)\|_F^2\le\tr(P_i)/256\).
+Only the diagonal blocks of \(\mathcal T\) enter the trace against
+\((P-Q)^2\). Expanding the square yields
+\[
+ \sum'\tr\bigl(\mathcal T(P-Q)^2\bigr)
+     \le R_Q-R_P+2R_P/256 <0.9^2 R .
+\]
+Factor \(P\mathcal T(Q-P)=(PV)V(Q-P)\). The sum of the first
+squared norms is \(R_P\le R\), and the preceding estimate bounds the
+sum of the second. It follows that
+\[
+ \sum'\|P\mathcal T(I-P)\|_*\le(0.11+0.9)R .
+\]
+
+\paragraph{Passing to the coupling.}
+For positive semidefinite \(X,Y\) we use the Powers--St{\o}rmer
+inequality~\cite{PS}
+\(\|X-Y\|_F^2\le\|X^2-Y^2\|_*\). To prove it, pair
+\(X^2-Y^2=X(X-Y)+(X-Y)Y\) with the sign of \(X-Y\). The pairing is
+\(\tr(|X-Y|(X+Y))\), which is at least \(\tr((X-Y)^2)\) because in an
+eigenbasis of \(X-Y\) the diagonal of \(X+Y\) dominates the absolute
+eigenvalues. The sign is a contraction, proving the inequality.
+Apply it to \(V\) and the reflection \((I-2P)V(I-2P)\). Counting both
+off-diagonal blocks gives
+\[
+              8\|PV(I-P)\|_F^2\le4\|P\mathcal T(I-P)\|_* .
+\]
+Consequently
+\[
+ \sum'\|PVP\|_F^2=R_P-\sum'\|PV(I-P)\|_F^2
+               \ge(0.99-1.01/2)R>(2/3)^2R .
+\]
+Insert \(Q+(I-Q)\) before the last \(P\). The weighted direct-sum
+Frobenius norm of the error \(PV(I-Q)P\) is at most \(\sqrt{R_P}/16\)
+by \(\|(I-Q)P\|\le1/16\). The triangle inequality and
+\(\|PVQP\|_F\le\|PVQ\|_F\) yield
+\(\sum'\|PVQ\|_F^2\ge(2/3-1/16)^2R\ge R/4\), as desired.
+\end{proof}
+
+\subsection{From overlap to a monochromatic rectangle}\label{sec:extract}
+
+At an active state draw \(x\) with probability \(p_x\). For a positive
+mass choice set
+\[
+       p'_i=\Gamma_{ix}/p_x,\qquad
+       D'=D+\lambda_m^{-2}J_{x,t}^*J_{x,t}.
+\]
+The marginal identity gives \(\E_x p'=p\). Write
+\[
+ D'^{-1}=U(I-\Theta_x)U,\qquad
+ \Theta_x=I-(I+\lambda_m^{-2}UJ_{x,t}^*J_{x,t}U)^{-1}.
+\]
+For every interior pair \(j,l<m\), put \(Q_x=P_x^{j+1,l+1}\).
+Since \(t\le\alpha_{l+1}\) and \(\lambda_m\le\lambda_{j+1}\),
+monotonicity after \eqref{eq:center} gives
+\(\lambda_m^{-2}UJ_{x,t}^*J_{x,t}U\succeq Q_x\).
+Inversion reverses positive definite order by conjugation and
+diagonalization. Thus \(\Theta_x\succeq I-(I+Q_x)^{-1}=Q_x/2\)
+simultaneously for all these pairs.
+
+\paragraph{Geometric decrease.}
+For fixed \(i,j,l\), compute the determinant in \eqref{eq:potential}
+on the finite output span, using equality of the nonzero squared singular
+values of an operator and its adjoint. With \(B_{il}\) evaluated at
+the old state, the update replaces \(B_{il}B_{il}^*\) there by
+\(B_{il}(I-\Theta_x)B_{il}^*\). The decrease in the log determinant
+is at least
+\[
+ \tr\!\left(\Theta_x B_{il}^*
+          (\lambda_j^2I+B_{il}B_{il}^*)^{-1}B_{il}\right)
+ \ge \tfrac14\tr(P_i^{jl}Q_x)
+\]
+for interior indices. The first bound is the tangent inequality for
+\(\log\det\), obtained from \(\log u\le u-1\) after conjugation by the
+inverse square root of the old positive matrix. For the second,
+\(s^2/(\lambda_j^2+s^2)\ge1/2\) on the selected directions, and the
+trace pairing of positive matrices is nonnegative. The boundary terms
+also decrease weakly.
+
+Sum these decreases with the \emph{new} weights \(p'_i\).
+In expectation the old terms recover their original weights, and
+\(p_xp'_i=\Gamma_{ix}\) in the gain. By \eqref{eq:overlap}
+and \eqref{eq:potentialcomparison},
+\[
+              \E_x\Psi'\le\Psi-R/16\le(1-c_0)\Psi
+\]
+for an absolute \(c_0>0\). Freeze stopped paths and assign them
+potential zero for this estimate. Initially \(\Psi=O(d)\) if active,
+and every active state has \(\Psi\ge(\log 2)/(64n)\).
+After \(N=O(L)\) steps the chance of still being active is below
+\(1/4\), by the geometric bound and Markov's inequality.
+
+\paragraph{Cost on the rows.}
+The conditional expected change in divergence at one update is
+\[
+ \E_x\KL(p'\|p_1)-\KL(p\|p_1)
+        =\sum_{i,x}\Gamma_{ix}\log\frac{\Gamma_{ix}}{p_i p_x}.
+\]
+This follows by splitting the logarithm and summing out \(x\).
+The right side is the information of the coupling. The bounded-length
+argument in \lem{lem:obs}, with \(1/(2a)=c\) and \(\|z_i\|^2\le6\),
+bounds it by \(O((tm+L)L)\). The expected divergence after \(N\)
+steps is at most \(O((tm+L)L^2)\). Combining Markov's inequality with
+the stopping probability fixes a stopped path on which
+\begin{equation}\label{eq:rowcost}
+                  \KL(p\|p_1)=O((tm+L)L^2).
+\end{equation}
+
+\paragraph{Cost on the columns.}
+For this fixed path generate the at most \(N\) selected observations
+\(Z_x\) independently conditional on \(Y\), and denote the joint
+observation by \(Z\). Conditional entropies add and joint entropy is at
+most the sum of marginal entropies, so \(I(Y;Z)\le Nb_0\). Put
+\(C_*=\E\Cov(v_Y\mid Z)\). Refinement gives \(C_*\preceq B\) and
+\(C_*\preceq C_x\) for each selected \(x\). The updates,
+\eqref{eq:Jsmall}, and \eqref{eq:boundary} imply
+\[
+ \tr(DC_*)\le g\tr B+\frac{16N\lambda_m^{-2}d}{\rho}
+                \le g^2+\frac{16N(2n)^{512}d}{\rho}\le17n .
+\]
+On \(E=\{i:P_i^{b,0}=0\}\), of final \(p\)-mass at least \(1/2\),
+\eqref{eq:J} gives \(\|Us_i\|\le\|B_{i0}\|\le\lambda_b\le1/(64n)\).
+It follows that
+\[
+        s_i^{\mathsf T}C_*s_i
+        \le \|Us_i\|^2\tr(DC_*)\le17/(4096n)\qquad(i\in E).
+\]
+
+\paragraph{Exact agreement.}
+For each posterior law of \(Y\) and each row, the minority probability
+\(e\le1/2\) of the sign is at most its variance \(4e(1-e)\).
+Averaging first over the posterior outcomes and then over
+\(p(\cdot\mid E)\) bounds the mean minority probability by \(17/(4096n)\).
+The mean posterior divergence from \(\mu_Y\) is at most \(Nb_0\).
+By Markov's inequality and a union bound some posterior \(\nu\) has
+row-averaged minority probability at most \(17/(1024n)\) and divergence
+at most \(4Nb_0\). A quantity of zero mean vanishes almost surely.
+
+Discard the rows of \(E\) with minority probability under \(\nu\)
+greater than \(1/(4n)\). At most \(17/256<1/8\) of the conditional
+mass is lost. Choose a basis of the remaining sign rows. Its at most
+\(n\) rows all take their respective majority values on a column set
+of \(\nu\)-mass at least \(3/4\), by a union bound. Every remaining
+row is a linear combination of the basis, hence constant on this set.
+Keep the heavier of the two sign classes. This gives a monochromatic
+rectangle of \(p\)-row mass at least \(7/32\) and \(\nu\)-column mass
+at least \(3/4\).
+
+For any event \(F\), grouping \(F\) and its complement and bounding the
+binary entropy gives
+\[
+          \KL(\nu\|\omega)\ge
+          \nu(F)\log(1/\omega(F))-\log 2 .
+\]
+Apply this on the rows with \eqref{eq:rowcost} and on the columns with
+the bound on \(\KL(\nu\|\mu_Y)\). Undoing the constant-mass
+conditionings and the pointwise likelihood bounds from
+\eqref{eq:penalty} costs \(O(1+kL)\). In the original product law
+we obtain
+\[
+ \begin{aligned}
+ -\log\pi(R)
+ &\le O\bigl(1+kL+(tm+L)L^2+Nb_0\bigr)\\
+ &=O\bigl(kL^5+(g\sqrt n/k^2)L^3+L^4\bigr)\\
+ &=O\bigl((g\sqrt n)^{1/3}L^{13/3}\bigr).
+ \end{aligned}
+\]
+Here \(m,\ell,N=O(L)\), \(t=O(kL^2)\), and
+\(b_0=O((L+T/k)L^2)\). In the last line \(k^3=g\sqrt n/L^2\)
+balances the first two terms. Substituting \(g=4h_\pi(S)\) proves
+\thm{th:product}.\hfill\(\square\)
+
+\section{Rank reduction and deterministic communication}\label{sec:rank}
+
+We take each leaf of a binary protocol to specify the answer. One final
+bit suffices if only one player originally outputs. Every transcript
+defines a rectangle, by induction on the transmitted bits. The indicators
+of the leaves labeled one sum to \(M\). Each has rank at most one,
+so \(\log_2 r\le D(M)\).
+
+We use the rank reduction of Nisan and Wigderson~\cite{NW} with the
+explicit \(3s/4\) strip-deletion schedule and the two first-deletion
+messages of Song and Zhang~\cite[Section~3.6]{SZ}.
+Suppose that for every \(s\ge2\),
+each nonempty submatrix of rank at most \(s\) has a monochromatic
+rectangle of relative area at least \(e^{-f(s)}\), with \(f\)
+nondecreasing. Throughout this argument use the rank of the zero-one
+matrix. At the beginning of a phase of rank \(s\ge2\), identify equal
+labels on each side by public representatives. There are at most
+\(2^{2s}\) cells, by projection onto independent coordinates.
+
+While the residual rank \(u\) exceeds \(3s/4\), take a rectangle as
+above. In a rank factorization in dimension \(u\), let the row and
+column vectors of that rectangle span spaces of dimensions \(a,b\).
+The pairing of these spaces has rank at most one since the rectangle
+is constant. Its kernel in the first space has dimension at least
+\(a-1\) and is orthogonal to the second space. Hence \(a+b\le u+1\).
+Delete the full strip on the side of smaller dimension, taking all
+residual columns for a row strip and all residual rows for a column
+strip. This strip has rank at most \((s+1)/2\le3s/4\). The residual
+cell count drops by a factor at most \(1-e^{-f(s)}\).
+
+Fix the entire schedule before the inputs are given. After at most
+\(\lceil(2s\log 2+1)e^{f(s)}\rceil\) deletions the residual would
+have fewer than one cell. Each player sends the first deletion time
+of their label, or a survivor symbol. The earlier finite time identifies
+a strip containing the input pair, since the other coordinate survived
+until then. Two survivors lie in the final residual. Thus at cost
+\(O(f(s)+\log(2s))\) the players reach rank at most \(3s/4\). They
+can repeat on that submatrix with new representatives. Rank at most
+one needs at most two bits since there are at most two distinct rows.
+
+A bounded number of phases halves the rank. Grouping phases by
+successive halvings gives
+\begin{equation}\label{eq:strip}
+ D(M)=O\!\left(\log^2(2r)+
+       \sum_{j=0}^{\lceil\log_2 r\rceil}
+       f\bigl(\max\{2,\lceil r/2^j\rceil\}\bigr)\right).
+\end{equation}
+In particular a term \(s^\delta\log^\kappa(2s)\) with \(\delta>0\)
+and \(\kappa\ge0\) sums geometrically after bounding the logarithms
+by \(\log(2r)\). The indexing costs contribute \(O(\log^2(2r))\).
+
+\begin{proof}[Proof of \thm{th:comm}]
+For a submatrix \(M'\) of rank at most \(s\), its sign encoding
+\(S'\) has rank at most \(s+1\). Thus \(h_\pi(S')\le\sqrt{s+1}\)
+for every product law on its labels. Also
+\(h_\pi(S')\le\gamma_2(S)\). Indeed, restrict a factorization of \(S\)
+to the selected labels. Weighting the rows of the two factor matrices
+by \(\sqrt{p_x}\) and \(\sqrt{q_y}\) bounds their Frobenius norms by
+the respective maximum vector lengths. The product inequality for the
+trace norm used in \lem{lem:overlap} and the infimum over factorizations
+give the claim.
+
+Apply \eqref{eq:product} with \(n=s+1\) and the uniform product law
+on the submatrix. The two estimates for \(h_\pi\) give admissible
+functions \(f\) of orders \(s^{1/3}\log^{13/3}(2s)\) and
+\(s^{1/6}\gamma_2(S)^{1/3}\log^{13/3}(2s)\). Use \eqref{eq:strip}
+separately for each. Both terms absorb the indexing cost since
+\(\gamma_2(S)\ge1\) by Cauchy--Schwarz. Taking the smaller bound
+proves \eqref{eq:comm}.
+\end{proof}
+
+\paragraph{The Gaussian rounding bound.}
+To derive the comparison in \sect{sec:intro}, trim the weighted
+factors as in \sect{sec:laws} and orient the more frequent sign under
+the trimmed law to be positive. Divide both factors by \(\sqrt g\)
+and pad them to unit length in mutually orthogonal extra coordinates
+for the two margins. The cross inner products are now \(\pm1/g\).
+By Rothvo{\ss}~\cite[Lemma~6]{Rothvoss}, a random Gaussian halfspace
+through the origin retains both endpoints with probabilities
+\(p_\pm=1/4\pm\arcsin(1/g)/(2\pi)\), respectively. Intersect
+\(a=O(g\log(2n))\) independent trials so that
+\((p_-/p_+)^a\le1/(64n)\). The expected retained positive mass
+minus \(32n\) times the expected retained negative mass is at least
+\(p_+^a/4\). Some rectangle therefore has at least this mass and
+negative fraction at most \(1/(32n)\).
+
+Keep the rows with conditional error at most \(1/(16n)\), losing at
+most half the row mass. A basis of at most \(n\) retained sign rows
+is positive on a common set of relative column mass at least \(15/16\).
+Each retained row is constant there by linearity and positive by its
+error bound. Undoing the trimming costs only a constant factor, giving
+\(-\log\pi(R)=O(h_\pi(S)\log(2n))\). On every submatrix of rank at
+most \(s\), take \(n=s+1\) and use \(h_\pi(S')\le\gamma_2(S)\).
+Summation in \eqref{eq:strip} gives \(D(M)=O(\gamma_2(S)\log^2(2r))\).
+
+\subsection{A hereditary spectral condition}\label{sec:tail}
+
+Suppose that for some fixed \(0<b\le1\), every submatrix of Boolean
+rank \(u\ge2\) has the following property. If
+\(\sigma_1\ge\sigma_2\ge\cdots\) are the singular values of its sign
+encoding weighted by the uniform product law, then for some
+\(m\le C u^{1-b}\),
+\[
+                 \sum_{i>m}\sigma_i^2\le C u^{-b}.
+\]
+The bound is required also when repeated labels have been removed.
+By Cauchy--Schwarz on the two parts,
+\[
+ h_{\mathrm{unif}}\le\sqrt m+\sqrt{(u+1)C u^{-b}}
+                      =O(u^{(1-b)/2}).
+\]
+Equations \eqref{eq:product} and \eqref{eq:strip} now give
+\[
+                 D(M)=O(r^{1/3-b/6}\log^{13/3}(2r)).
+\]
+Here \(\beta=(1-b)/2\). Gaussian rounding gives
+\(O(r^{(1-b)/2}\log^2(2r))\), so the displayed exponent improves on
+both benchmarks exactly for \(0<b<1/2\). At \(b=1/2\) both powers
+are \(1/4\) and rounding has the smaller logarithm. For \(b>1/2\)
+rounding gives the smaller power.
+
+The bound with exponent \(1/3-b/6\) also allows a preliminary
+restriction in each such submatrix to a rectangle of relative area at least
+\(\exp(-C u^{1/3-b/6}\log^{13/3}(2u))\) satisfying the two spectral
+bounds with the parent parameter \(u\). Log inverse masses add, and
+ranks zero and one require no hypothesis.
+
+A bound on the largest omitted singular value has a different meaning.
+The normalization alone gives \(\sigma_{m+1}\le1/\sqrt{m+1}\).
+For a Sylvester sign matrix of order \(n\) the uniformly normalized
+singular values are all \(1/\sqrt n\), leaving squared tail \(1-m/n\).
+More generally, a weighted residual matrix \(E\) contributes at most
+\(\|E\|\sqrt{p(A)q(B)}\) in absolute value to a rectangle sum, by
+pairing with the two square-root weighted indicators. This is an upper
+bound on the residual contribution and gives no lower bound on bias.
+
+\section{Randomness, information, and fractional covers}\label{sec:random}
+
+The rank reduction also applies when a rectangle is obtained from a
+protocol. We measure information in bits in this section and write
+\(\log_2\) for the binary logarithm. Let \(R_{1/3}\) be the least
+worst-case number of bits with error at most \(1/3\) on every input.
+Let \(R_0\) be the infimum of the worst-input expected number of bits
+of an always-correct public-coin protocol. Public randomness can
+simulate independent private tapes.
+
+Gavinsky and Lovett~\cite[Definition~1, Claim~2.1 and Theorem~3.1]{GL}
+related randomized and information costs to deterministic cost via
+zero-communication protocols. Their intermediate quantity is the least
+\(c\) allowing a random labeled rectangle that includes each given
+input with probability at least \(2^{-c}\) and labels it correctly
+with conditional probability at least \(2/3\). We give direct proofs
+of the two consequences we use. The information proof takes advantage
+of the product structure of the uniform law on each submatrix.
+
+\paragraph{Bounded error.}
+Repeat independently an odd number \(m\) of times and take the majority.
+If \(E\) counts the errors on an input, then \(\E 2^E\le(4/3)^m\),
+so \(\PP(E\ge m/2)\le(8/9)^{m/2}\). Choose
+\(m=O(\log_2(2r))\) to make this at most \(1/(64r)\).
+On any submatrix, fix the coins to achieve this average error under
+the uniform law. At least half the mass lies in leaves with error
+at most \(1/(32r)\). Allowing a final output bit in each repetition
+gives one such leaf of relative area at least
+\(2^{-1-m(R_{1/3}+1)}\).
+
+Within that leaf retain the rows of error at most \(1/(16r)\),
+of conditional mass at least \(1/2\). A basis of these Boolean rows
+has size at most \(r\). On at least \(15/16\) of the leaf's columns
+every basis row agrees with the prediction, by a union bound. Every
+retained row is constant on those columns by linearity. Its error
+bound forces that constant to be the prediction. We have therefore
+lost only a constant factor of the leaf area. Applying \eqref{eq:strip}
+with the resulting uniform guarantee on all submatrices gives
+\[
+                 D(M)=O((R_{1/3}+1)\log_2^2(2r)).
+\]
+
+\paragraph{Internal information.}
+For a protocol with transcript \(\Pi\), public randomness \(U\)
+independent of the inputs, and independent private tapes, let
+\[
+ \IC=\inf_{\text{protocols}}\ \sup_{\text{input laws}}\,
+       \bigl(I(X;\Pi\mid Y,U)+I(Y;\Pi\mid X,U)\bigr),
+\]
+where the protocols have worst-case error at most \(1/3\).
+Choose one within one bit of the infimum. Appending the output as
+a final bit if necessary adds at most two bits of internal information.
+On the uniform law of any submatrix the external information
+\(I(X,Y;\Pi,U)\) is at most the internal information. Indeed, subtracting
+the external from the internal gives
+\[
+                  I(X;Y\mid\Pi,U)-I(X;Y\mid U),
+\]
+and the second term vanishes for a product prior.
+
+Repeat with fresh coins \(m=O(\log_2(2r))\) times, \(m\) odd, to reach
+error \(1/(256r)\). Write \(Z\) for all transcripts and public coins.
+Then \(I(X,Y;Z)\le m(\IC+3)\). For two observations \(Z_1,Z_2\)
+independent given \(X,Y\), the difference between the sum of the two
+external informations and their joint external information is
+\(I(Z_1;Z_2)-I(Z_1;Z_2\mid X,Y)=I(Z_1;Z_2)\ge0\). Induction proves
+the bound.
+
+The posterior given \(Z\) is a product law. For fixed public coins
+and a fixed transcript, Alice's private tape need only meet the
+constraints set by her input and the prescribed messages. The same
+holds for Bob. Independence of the tapes factors the likelihood into
+a row function and a column function. This factorization survives
+repetition and multiplication by the product prior. For general coin
+spaces one may take conditional probabilities for each of the finitely
+many input pairs. Alternatively, for an almost surely terminating
+protocol one can choose a finite depth with truncation probability
+below \(1/24\) on every input. A fixed answer at truncation keeps the
+error below \(1/2\) by an absolute constant. Observing only the prefix
+does not increase information, so a constant increase in the repetition
+count suffices.
+
+The expected posterior divergence from the prior is at most
+\(m(\IC+3)\). By Markov's inequality and a union bound there is an
+outcome with divergence at most \(4m(\IC+3)\) and conditional error at
+most \(1/(64r)\). For this outcome the majority prediction is fixed.
+Keep rows of error at most \(1/(16r)\), of posterior mass at least
+\(3/4\). The same basis argument gives agreement on a column set of
+posterior mass at least \(15/16\). The product posterior thus assigns
+constant mass to the resulting monochromatic rectangle. Grouping it
+and its complement gives prior mass at least \(2^{-O(m(\IC+1))}\).
+Equation \eqref{eq:strip} yields
+\[
+                    D(M)=O((\IC+1)\log_2^2(2r)).
+\]
+The observations in \sect{sec:observations} serve a different purpose.
+They can depend on a row anchor unknown to the column player and are
+used only to prove existence of rectangles.
+
+\paragraph{Zero error.}
+Let \(F\) be the minimum total weight of a nonnegative weighting of
+monochromatic rectangles of both colors such that every cell is
+covered to weight at least one. This is the fractional cover parameter
+of Karchmer, Kushilevitz and Nisan~\cite{KKN}, with the two colors
+combined. Let \(C\) be the minimum number of rectangles in an ordinary
+two-color cover. Aho, Ullman and Yannakakis~\cite{AUY} proved the
+quadratic simulation \(D(M)=O(\log_2^2(2C))\).
+Lov\'asz~\cite[Theorem~3.4]{LovaszSurvey} gives both this bound and
+\(D(M)=O(\log_2(2r)\log_2(2C))\). The key step here is to prove
+\(\log_2 C=O(\log_2 F)\) for the \emph{fractional} cover, independently
+of the sizes of the input alphabets.
+
+\begin{theorem}[Two-color covers]\label{th:cover}
+For a nonconstant total Boolean matrix of rank \(r\),
+\begin{equation}\label{eq:cover}
+ \begin{gathered}
+ D(M)=O\!\left(\min\{(\log_2 F)^2,\,
+                       (\log_2 F)\log_2(2r)\}\right),\\
+ \log_2 F=O(R_0+1).
+ \end{gathered}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Both colors occur, so \(F\ge2\). In a zero-error protocol of expected
+cost at most \(t\) on each input, truncate at \(\lceil2t\rceil\) bits
+and keep the completed leaves. Except on a null set of public tapes
+these leaves are correct for all inputs simultaneously, by finiteness.
+Each input reaches such a leaf with probability at least \(1/2\).
+Twice the expected multiplicity of each leaf rectangle gives a feasible
+cover of weight at most \(2^{1+\lceil2t\rceil}\). If needed, send the
+output as a final bit before applying the argument. Taking the infimum
+gives the second assertion of \eqref{eq:cover}.
+
+\paragraph{Shattering and rounding.}
+Remove duplicate labels, which preserves both cover parameters by
+restriction and lifting. Suppose the rows realize all binary patterns
+on \(d\ge1\) columns. Restrict to those columns and one row per pattern.
+A monochromatic rectangle using \(j\ge1\) of the columns contains at
+most \(j2^{d-j}\le2^{d-1}\) cells. Summing the fractional coverage
+of \(d2^d\) cells gives \(F\ge2d\). The same holds after transposition.
+
+Project the rows injectively to \(r\) independent columns. A family of
+binary strings of length \(r\) shattering at most \(v\) coordinates
+has size at most \(\sum_{i=0}^{\min(v,r)}\binom ri\).
+For completeness, delete the last coordinate and count the union of
+the two sections plus their intersection. The union has shattering
+dimension at most \(v\). The intersection has dimension at most \(v-1\)
+since a shattered set there can be extended by the last coordinate.
+Induction by Pascal's identity proves the bound, with empty intersection
+at \(v=0\) and at most one string at length zero. Taking
+\(v=\lfloor F/2\rfloor\), the sum is at most \((r+1)^v\), by listing
+subsets in sorted order padded by zeros. This bounds both reduced
+label counts \(|X|,|Y|\).
+
+Among any \(a\) uncovered cells some rectangle covers at least \(a/F\)
+of them, by averaging the fractional cover. Greedy choice reduces the
+residual count by a factor at most \(1-1/F\) per step. Hence
+\begin{equation}\label{eq:greedy}
+ C\le1+F(1+\ln(|X||Y|))\le 1+F(1+F\ln(r+1)).
+\end{equation}
+
+\paragraph{Halving the list.}
+Keep a public list of possible zero rectangles, initially all the zero
+rectangles of the ordinary cover. Each one rectangle is disjoint from
+each zero rectangle on at least one axis. Hence its row set meets at
+most half the listed row sets, or its column set meets at most half
+the listed column sets. Alice names a one rectangle with the row
+property containing her row, if possible. On failure she sends a
+failure symbol and Bob tries the column property with his column.
+Two failures force answer zero, since any one input has a witness
+satisfying one of the two properties. On success discard the listed
+zero rectangles disjoint from the named rectangle on the specified
+axis. A zero input retains a witness at every step, so an empty list
+forces answer one.
+
+Each success at least halves the list. Thus at most
+\(1+\lfloor\log_2 C\rfloor\) successes suffice, and each round costs
+\(O(\log_2(2C))\) bits. Put \(u=\log_2(2C)\). We have
+\(\log_2 r\le D(M)\le O(u^2)\), whence \eqref{eq:greedy} yields
+\[
+                 u\le O(1)+2\log_2 F+2\log_2 u .
+\]
+For \(u\ge16\) we have \(2\log_2 u\le u/2\), and for smaller \(u\)
+use \(F\ge2\). Thus \(u=O(\log_2 F)\), proving the quadratic estimate.
+
+Finally, in a phase of \sect{sec:rank} take the nonempty restriction
+of any cover rectangle to the residual matrix and delete the strip
+on the side of smaller span. This exhausts that cover rectangle for
+the rest of the phase. At most \(C\) deletions are possible, so the
+two times cost \(O(\log_2(2C))\) bits per phase. There are
+\(O(\log_2(2r))\) phases including the terminal case. This proves the
+second deterministic bound.
+\end{proof}
+
+In particular \(D(M)=O(\min\{(R_0+1)^2,(R_0+1)\log_2(2r)\})\).
+Truncation as above and independent repetition until success show
+that the expected cost \(R_0\) and the worst-case public-coin cost
+with abort probability at most \(1/2\) agree up to constant factors.
+Davis, Hatami, Pires, Tao and Usmani~\cite[Theorem~2.1]{Davis}
+proved \(R_0=\Omega(D^{1/4})\) for public coins. The earlier six-author
+ECCC revision~\cite[Theorem~1.1]{DavisECCC} stated
+\(R_0^{\mathrm{pub}}=\Omega(\sqrt D/\log D)\). The authors subsequently
+\href{https://eccc.weizmann.ac.il/report/2021/123/}{reported an error}
+in that proof. Our independent bound \(D=O((R_0+1)^2)\) removes the
+logarithmic loss in the earlier statement.
+
+The proof uses both colors on a total domain. A fractional cover of
+weight \(F\) guarantees a monochromatic rectangle of mass at least
+\(1/F\) under \emph{every joint law}, by averaging. The product-law
+guarantee of \thm{th:product} alone does not supply that conclusion.
+
+\section{Examples and limits of the estimates}\label{sec:examples}
+
+\subsection{Hamming clusters}
+
+Suppose a set of rows of \(p\)-mass \(\alpha>0\) has average
+disagreement at most \(\delta\) with a fixed reference string, measured
+under \(q\) and the conditional row law. Restrict to these rows and to
+the columns where the reference string takes its majority value.
+The columns have mass at least \(1/2\), and the opposite color now
+has density at most \(2\delta\). Applying \eqref{eq:rare} within the
+restriction produces a monochromatic rectangle of log inverse mass
+at most
+\[
+ \log(2/\alpha)+O\!\left((r+1)^{1/6}
+       (1+\sqrt{(r+1)\delta})^{1/3}\log^{13/3}(2r)\right).
+\]
+For example, if every residual matrix of rank \(u\ge2\) has such a
+cluster under its uniform law with \(\log(1/\alpha)=O(u^{7/24})\)
+and \(\delta=O(u^{-1/4})\), then \eqref{eq:strip} gives
+\(D(M)=O(r^{7/24}\log^{13/3}(2r))\).
+
+Small Hamming diameter need not decrease rank. In \(I_r\) all distinct
+rows have normalized distance \(2/r\). After sampling \(s\) distinct
+columns the rows with all-zero answers still span dimension \(r-s\).
+For \(s<r/2\) this exceeds \(r/2\). A zero rectangle has disjoint
+index sets, so its maximum area is \(\lfloor r^2/4\rfloor\), whereas
+a one rectangle contains at most one cell. Complementing the matrix
+exchanges these roles.
+
+\subsection{Flat spectrum and addressed tables}
+
+Let \(a,b\in[q]\) and \(u,v\in\{-1,1\}^q\). Consider the sign matrix
+\[
+                         S((a,u),(b,v))=u_bv_a .
+\]
+In dimension \(q^2\), indexed by \((i,j)\), take the factors
+\[
+       A_{a,u}(i,j)=\one_{\{i=a\}}u_j,\qquad
+       B_{b,v}(i,j)=\one_{\{j=b\}}v_i .
+\]
+Under uniform inputs the two second moments are \(I/q\), by independence
+of the signs, and the two means vanish. Thus the weighted factor
+matrices have orthogonal columns of length \(1/\sqrt q\). All \(q^2\)
+nonzero normalized singular values equal \(1/q\). The constant
+direction is orthogonal to the factor spaces on both sides, so
+\[
+       \rank S=q^2,\qquad \rank((S+\one)/2)=q^2+1,\qquad
+       \gamma_2(S)=q .
+\]
+For the last equality the factorization gives the upper bound, and
+\(h_{\mathrm{unif}}(S)=q\) gives the lower bound.
+There are \(q2^q\) distinct labels on each side. Varying the opposite
+table distinguishes addresses, and choosing the opposite address
+distinguishes tables. Thus maximal trace norm at a given sign-matrix
+rank permits superpolynomially many distinct labels. Yet sending both
+addresses and the selected signs costs only
+\(2\lceil\log_2 q\rceil+2\) bits.
+
+The block structure also gives a small observation in the sense of
+\eqref{eq:Jsmall}. Rescale the row factors by \(1/\sqrt q\) and the
+column factors by \(\sqrt q\), writing the resulting vectors as \(s_i\)
+and \(v_y\). Row lengths are one and the column second moment is \(I\).
+At an anchor with address \(a\), reveal \(b\) and the original table
+sign \(v_a\). This costs at most \(\log(2q)\) nats and determines
+every evaluation in row block \(a\). Hence the averaged posterior
+covariance \(C\) annihilates that block and \(\tr C\le q^2\).
+
+Use \eqref{eq:J} with \(W=I\). For a row outside the anchor block,
+orthogonality gives \(\|s_i/2-s_x/2\|^2=1/2\). At the origin take
+the operator supported in degree one with component
+\(\sqrt{2/t}\,e^{-t/4}C^{1/2}\). Its evaluation at \(s_i/2\) is
+\(e^{-t/2}s_i^{\mathsf T}C^{1/2}\), as required outside the block.
+Inside the block both evaluations vanish. Minimality gives
+\[
+             \|J_{x,t}C^{1/2}\|_F^2
+                   \le (2/t)e^{-t/2}q^2 .
+\]
+With \(n=d=q^2\), a sufficiently large constant times \(\log(2n)\)
+for \(t\) suffices in \eqref{eq:Jsmall}. The useful information here
+is which whole block of evaluations a single observation determines.
+
+\subsection{XOR matrices and two Fourier entropies}\label{sec:xor}
+
+In this subsection both the R\'enyi entropy of order \(1/2\) and the
+Shannon entropy use base-two logarithms and are measured in bits.
+Section~\ref{sec:laws} used natural logarithms.
+
+For \(f:\mathbb F_2^m\to\{-1,1\}\) put
+\[
+ \widehat f(a)=\E_x f(x)(-1)^{a\cdot x},\qquad
+ s=|\{a:\widehat f(a)\ne0\}|,\qquad B_1=\sum_a|\widehat f(a)|.
+\]
+The uniformly weighted matrix of \(S(x,y)=f(x+y)\) sends the character
+indexed by \(a\) to \(\widehat f(a)\) times itself, by translation.
+Thus \(\rank S=s\) and \(h_{\mathrm{unif}}(S)=B_1\). Splitting each
+Fourier coefficient into two factors of magnitude
+\(\sqrt{|\widehat f(a)|}\), with its sign on one side, gives a
+factorization with squared lengths \(B_1\). This proves
+\(\gamma_2(S)=B_1\). Writing \(D(S)\) for the cost of computing its
+sign, \eqref{eq:comm} and the change of at most one in rank under
+recoding give
+\[
+                  D(S)=O(s^{1/6}B_1^{1/3}\log^{13/3}(2s)).
+\]
+The case of Boolean rank at most one follows directly. Hatami,
+Hosseini and Lovett~\cite{HHL} proved that the deterministic
+communication complexity of an XOR function and the parity decision
+tree complexity of \(f\) are polynomially related. The diagonalization
+above uses the XOR structure explicitly. The approximate-rank
+conjecture refuted by Chattopadhyay, Mande and Sherif~\cite{CMS}
+concerns randomized communication and a different rank parameter.
+
+By Parseval, \(P(a)=\widehat f(a)^2\) is a probability law. Its
+R\'enyi entropy of order \(1/2\) is
+\(H_{1/2}(P)=2\log_2\sum_a\sqrt{P(a)}=2\log_2 B_1\).
+If \(H_{1/2}(P)\le(1-\delta)\log_2 s\), then \(B_1\le s^{(1-\delta)/2}\).
+The displayed bound has exponent \(1/3-\delta/6\), while Gaussian
+rounding gives \(O(B_1\log^2(2s))\) with exponent \((1-\delta)/2\).
+Thus the improvement over both rounding and the worst-case power is
+strict for \(0<\delta<1/2\). At \(\delta=1/2\) rounding has the
+smaller logarithm, and for \(\delta>1/2\) it has the smaller power.
+Even a large constant-factor saving in Shannon entropy does not imply
+the R\'enyi entropy hypothesis.
+
+To see the distinction on Boolean functions, fix \(t=2^a\ge2\).
+On selector \(z\in\mathbb F_2^a\) and \(x,y\in\mathbb F_2^m\), set
+\[
+ f(z,x,y)=1+\one_{\{z=0\}}\bigl((-1)^{x\cdot y}-1\bigr),
+                         \qquad N=2^{2m},\quad m\ge1.
+\]
+Summing over \(y\) gives inner-product coefficients
+\(2^{-m}(-1)^{u\cdot v}\) at \((u,v)\), and the selector indicator
+has all \(t\) coefficients equal to \(1/t\). The three groups are
+\[
+ \begin{array}{@{}lcc@{}}
+ \toprule
+ \text{Frequency} & \text{Count} & \text{Coefficient magnitude}\\
+ \midrule
+ \text{Constant} &1&1-1/t+1/(t\sqrt N)\\
+ \text{Nonzero selector only} &t-1&(1-1/\sqrt N)/t\\
+ \text{Nonzero on the data bits} &t(N-1)&1/(t\sqrt N)\\
+ \bottomrule
+ \end{array}
+\]
+In particular \(s=tN\) and \(B_1=\Theta_t(\sqrt s)\). The last group
+carries squared mass \((1-1/N)/t\) uniformly, and the other \(t\)
+coefficients contribute bounded entropy for fixed \(t\). Hence
+\[
+     H(P)=\frac{\log_2 N}{t}+O_t(1),\qquad
+     H_{1/2}(P)=\log_2 s+O_t(1).
+\]
+For fixed large \(t\) the ratio \(H(P)/\log_2 s\) can thus be made
+arbitrarily small in the limit, while \(H_{1/2}(P)/\log_2 s\) tends
+to one. This separates the two entropy hypotheses. The corresponding
+XOR function itself is easy to compute by disclosing an input.
+
+\subsection{Kushilevitz's polynomial and the AND lift}
+
+The six-bit example of Eyal Kushilevitz, reported by Nisan and
+Wigderson~\cite{NW}, distinguishes polynomial degree from the rank
+of a lifted communication matrix. Use the
+\href{https://teorth.github.io/optimizationproblems/constants/37a.html}
+{explicit polynomial}
+\[
+ K(x)=\sum_i x_i-\sum_{i<j}x_ix_j+
+                 \sum_{A\in\mathcal A}\prod_{i\in A}x_i ,
+ \qquad
+ \mathcal A=\{134,125,145,234,235,126,136,246,356,456\},
+\]
+where \(134\) denotes \(\{1,3,4\}\), and similarly for the other
+triples. To see that \(K\) is Boolean, each vertex occurs in five
+triples and each pair in two, by inspection. On supports of sizes
+\(0,1,2,3\) the formula gives \(0,1,1,\one_{\{A\in\mathcal A\}}\),
+respectively, with \(A\) the support in the last case. A four-set
+contains \(10-5-5+2=2\) triples, a five-set contains five, and the full
+set contains ten. Substitution gives \(0,0,1\), respectively.
+
+At zero every single flip changes the value. For disjoint
+self-composition to depth \(j\), this propagates along the unique
+path from each flipped bit to the root. Both sensitivity and
+deterministic query complexity therefore equal \(6^j\).
+The degree is \(3^j\). A cubic outer term produces the product of
+three highest-degree inner monomials in disjoint blocks, and no other
+outer support can produce the same monomial.
+
+For the AND lift \(K(x\wedge y)\), index inputs by subsets and put
+\(Z_{x,A}=\one_{\{A\subseteq x\}}\). The matrix is
+\(Z\diag(c)Z^{\mathsf T}\), with \(c_A\) the multilinear coefficients.
+The inclusion matrix \(Z\) is unit triangular in an order refining
+size. Thus the Boolean rank is \(6+15+10=31\), and the sign encoding
+adds the nonzero constant coefficient, giving rank \(32\).
+The zero constant term of each Boolean iterate prevents overlap
+between different outer supports, giving the rank recurrence
+\[
+                r_0=1,\qquad r_{j+1}=6r_j+15r_j^2+10r_j^3 .
+\]
+Consequently the degree \(3^j\) cannot be substituted for the rank of
+this lift. A separate communication lower bound of Pabbaraju
+\cite[Corollary~4.2]{Pab} gives a family with
+\(D=\Omega((\log r)^2)\).
+
+\paragraph{The worst-case balance.}
+When \(g\) is of order \(\sqrt n\), the two costs in \sect{sec:extract},
+apart from logarithms, are \(k\) and \(n/k^2\). Taking \(k=n^\theta\)
+gives
+\[
+               \max\{\theta,1-2\theta\}\ge 1/3
+\]
+with equality at \(\theta=1/3\). This optimizes the present estimates
+only. A uniform restriction satisfying \sect{sec:tail} for a fixed
+\(b>0\), or a smaller observation cost on the remaining matrices,
+would change the balance. The general log-rank conjecture remains open.
+
+\section{Scope of the finite checks}\label{sec:checks}
+
+The proofs of Theorems~\ref{th:product} and~\ref{th:comm} in arbitrary
+dimension are analytic. The accompanying standard-library program
+\texttt{verify.py} checks finite instances and identities with integer
+and rational arithmetic. We describe its scope to distinguish these
+computations from the uniform estimates in the proofs.
+
+\paragraph{Matrices and protocols.}
+The program checks ranks in both encodings and monochromatic
+certificates in 15 families, including cyclic matrices, inner product,
+disjointness, the six-bit AND lift, a slice of its second iterate, a
+small pointer matrix, and addressed tables. It optimizes rectangle area
+by intersecting column masks on the small examples. For the full
+\(64\times64\) AND lift it certifies an \(8\times8\) zero rectangle
+and tests deletion on a \(12\times12\) slice. For all 512 Boolean
+\(3\times3\) matrices it checks the maximum monochromatic area by
+exhaustive search. The zero matrix and the 49 rank-one matrices
+terminate directly. On all 462 matrices of rank at least two, it
+checks the phase rank bound and verifies on every input that the two
+first-deletion messages select a strip or residual containing that
+input. These phases account for 516 deletions.
+The cover tests round 527 specified half-integral
+covers made from row and column stars, then simulate the halving
+protocol on every input. These tests do not compute the optimal
+fractional cover.
+
+\paragraph{Variational identities.}
+In both orientations of the named examples, the program takes at most
+six independent differences from the first row, with sign rows paired
+against coordinate vectors. It tests the first step of \eqref{eq:local}
+with \(G=2I/d\), \(k=2\), and \(\rho=11\). If \(D\) has the differences
+as columns, put \(K=D^{\mathsf T}GD\),
+\(H=kK^{\circ2}+k^2 K^{\circ3}\), and \(a=\rho/(1+\rho)\).
+The coefficient vector at \(z\) is
+\((H+\rho K)^{-1}\rho D^{\mathsf T}Gz\). The candidate inverse
+\[
+               \frac{G^{-1}}{1+\rho}
+                 + a^2 D(H+aK)^{-1}D^{\mathsf T}
+\]
+is checked by substitution in the normal equations on 565 coordinate
+right-hand sides. This tests the quadratic minimization with fixed
+data. The minimizing probability laws in \eqref{eq:penalty} are
+handled analytically.
+
+\paragraph{Scalar and finite tests.}
+The program tests 3 distinct rational square-root couplings against
+15 nonempty masks each, giving 45 coupling--test pairs. Further checks
+include all 16 sign corners, Gram moments, the polynomial and
+change-of-center identities, sample curvature inequalities,
+scalar constants in the projection estimates, grid sums,
+small plane trees, majority amplification, and exponent arithmetic.
+The Walsh tests cover all 256 sign functions on three bits and twelve
+selector examples. Addressed tables are tested at sizes \(2,3,4\).
+Each of 15 negative controls must raise its specified diagnostic.
+They include incorrect ranks and rectangle certificates, a missing
+cover color, an altered mixed coefficient, and false claims about
+sampling and the strict exponent comparison. The \texttt{flatness} control rejects
+a false bound on the number of distinct rows of a flat-spectrum example.
+
+\section*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, shaped the framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+
+\bibitem{AUY}
+Alfred V. Aho, Jeffrey D. Ullman, and Mihalis Yannakakis.
+\href{https://doi.org/10.1145/800061.808742}{On notions of information transfer in VLSI circuits}.
+In \emph{Proc. 15th Annual ACM Symposium on Theory of Computing
+(STOC 1983)}, 133--139.
+
+\bibitem{BHT}
+Igor Balla, Lianna Hambardzumyan, and Istv\'an Tomon.
+\href{https://doi.org/10.1007/s00208-026-03355-2}{Factorization norms and an inverse theorem for MaxCut}.
+\emph{Math. Ann.} \textbf{394} (2026), no.~3, Art.~52.
+
+\bibitem{CMS}
+Arkadev Chattopadhyay, Nikhil S. Mande, and Suhail Sherif.
+\href{https://doi.org/10.1145/3396695}{The log-approximate-rank conjecture is false}.
+\emph{J. ACM} \textbf{67} (2020), no.~4, Art.~23, 1--28.
+
+\bibitem{Cogentic}
+Cogentic (Google Research).
+\href{https://github.com/google-research/google-research/tree/master/cogentic_research_papers/logrank_conjecture}{Breaking the square-root barrier for the log-rank conjecture}.
+Manuscript, 2026.
+
+\bibitem{Davis}
+Ben Davis, Hamed Hatami, William Pires, Ran Tao, and Hamza Usmani.
+\href{https://doi.org/10.1016/j.ipl.2022.106293}{On public-coin zero-error randomized communication complexity}.
+\emph{Inform. Process. Lett.} \textbf{178} (2022), Art.~106293.
+
+\bibitem{DavisECCC}
+Ben Davis, Hamed Hatami, Pooya Hatami, William Pires, Ran Tao, and Hamza Usmani.
+\href{https://eccc.weizmann.ac.il/report/2021/123/revision/1/download}{On public-coin zero-error randomized communication complexity}.
+\emph{Electronic Colloquium on Computational Complexity}, TR21-123,
+rev.~1, September 2021.
+
+\bibitem{GL}
+Dmitry Gavinsky and Shachar Lovett.
+\href{https://doi.org/10.1007/978-3-662-43948-7_43}{En route to the log-rank conjecture: new reductions and equivalent formulations}.
+In \emph{Automata, Languages, and Programming (ICALP 2014)}, Lecture
+Notes in Comput. Sci. \textbf{8572}, Springer, 2014, 514--524.
+
+\bibitem{HHL}
+Hamed Hatami, Kaave Hosseini, and Shachar Lovett.
+\href{https://doi.org/10.1137/17M1136869}{Structure of protocols for XOR functions}.
+\emph{SIAM J. Comput.} \textbf{47} (2018), no.~1, 208--217.
+
+\bibitem{KKN}
+Mauricio Karchmer, Eyal Kushilevitz, and Noam Nisan.
+\href{https://doi.org/10.1137/S0895480192238482}{Fractional covers and communication complexity}.
+\emph{SIAM J. Discrete Math.} \textbf{8} (1995), no.~1, 76--92.
+
+\bibitem{LeeShraibman}
+Troy Lee and Adi Shraibman.
+\href{https://doi.org/10.1561/0400000040}{Lower bounds in communication complexity}.
+\emph{Found. Trends Theor. Comput. Sci.} \textbf{3} (2009), no.~4, 263--399.
+
+\bibitem{LS}
+Nati Linial and Adi Shraibman.
+\href{https://doi.org/10.1002/rsa.20232}{Lower bounds in communication complexity based on factorization norms}.
+\emph{Random Structures \& Algorithms} \textbf{34} (2009), no.~3, 368--394.
+
+\bibitem{LovaszSurvey}
+L\'aszl\'o Lov\'asz.
+\href{https://www.cs.princeton.edu/techreports/1989/204.pdf}{Communication complexity: a survey}.
+Princeton University, Department of Computer Science, Technical Report
+TR-204-89, 1989.
+
+\bibitem{LovaszSaks}
+L\'aszl\'o Lov\'asz and Michael Saks.
+\href{https://doi.org/10.1109/SFCS.1988.21924}{Lattices, M\"obius functions and communication complexity}.
+In \emph{Proc. 29th Annual Symposium on Foundations of Computer Science
+(FOCS 1988)}, 81--90.
+
+\bibitem{Lovett}
+Shachar Lovett.
+\href{https://doi.org/10.1145/2724704}{Communication is bounded by root of rank}.
+\emph{J. ACM} \textbf{63} (2016), no.~1, Art.~1, 1--9.
+
+\bibitem{NW}
+Noam Nisan and Avi Wigderson.
+\href{https://doi.org/10.1007/BF01192527}{On rank vs. communication complexity}.
+\emph{Combinatorica} \textbf{15} (1995), no.~4, 557--565.
+
+\bibitem{Pab}
+Chirag Pabbaraju.
+\href{https://arxiv.org/abs/2608.02533}{Optimal unambiguous DNFs and Alon--Saks--Seymour}.
+arXiv:2608.02533, 2026.
+
+\bibitem{PS}
+Robert T. Powers and Erling St{\o}rmer.
+\href{https://doi.org/10.1007/BF01645492}{Free states of the canonical anticommutation relations}.
+\emph{Comm. Math. Phys.} \textbf{16} (1970), no.~1, 1--33.
+
+\bibitem{Rothvoss}
+Thomas Rothvo{\ss}.
+\href{https://arxiv.org/abs/1409.6366}{A direct proof for Lovett's bound on the communication complexity of low rank matrices}.
+arXiv:1409.6366, 2014.
+
+\bibitem{SZ}
+Zhao Song and Xinzhi Zhang.
+\href{https://hexagonmath.org/pdf/2612.01226v1}{Communication is Bounded by Cubic Root of Rank}.
+Hexagon preprint \href{https://hexagonmath.org/2612.01226v1}{2612.01226v1},
+December 2026.
+
+\bibitem{ST}
+Benny Sudakov and Istv\'an Tomon.
+\href{https://doi.org/10.1007/s10107-024-02117-9}{Matrix discrepancy and the log-rank conjecture}.
+\emph{Math. Program.} \textbf{212} (2025), nos.~1--2, 567--579.
+
+\end{thebibliography}
+\end{document}
